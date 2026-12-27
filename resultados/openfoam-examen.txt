@@ -1,0 +1,83 @@
+curvado 1/128: 10420 celdas, malla bien, capas al 99 %, 16 s
+gota 1/128: 10599 celdas, malla bien, capas al 99 %, 17 s
+filo 1/128: 10420 celdas, malla bien, capas al 99 %, 17 s
+romo 1/128: 10418 celdas, malla bien, capas al 99.2 %, 18 s
+gurney_1 1/128: 10440 celdas, malla bien, capas al 98.8 %, 18 s
+gurney_2 1/128: 10480 celdas, malla bien, capas al 100 %, 17 s
+suelo:no 1/128: 10533 celdas, malla bien, capas al 98.9 %, 18 s
+suelo:2 1/128: 11828 celdas, malla bien, capas al 99.1 %, 21 s
+suelo:0.8 1/128: 9595 celdas, malla bien, capas al 98.9 %, 18 s
+suelo:0.42 1/128: 8855 celdas, malla bien, capas al 98.8 %, 17 s
+suelo:0.3 1/128: 8623 celdas, malla bien, capas al 98.9 %, 18 s
+curvado 1/64: 7811 celdas, malla bien, capas al 97.7 %, 7 s
+gota 1/64: 7869 celdas, malla bien, capas al 97.9 %, 7 s
+filo 1/64: 7811 celdas, malla bien, capas al 98 %, 7 s
+romo 1/64: 7810 celdas, malla bien, capas al 97.8 %, 6 s
+gurney_1 1/64: 7838 celdas, malla bien, capas al 98.2 %, 8 s
+gurney_2 1/64: 7838 celdas, malla bien, capas al 98.1 %, 6 s
+curvado -4 grados, 1/128: Cl=+0.0572 Cd=0.0343 | ultimas 200 iteraciones de -0.3779 a +0.8300 NO SE ASIENTA, 1500 iteraciones, 55 s
+curvado +0 grados, 1/128: Cl=+0.4159 Cd=0.0129 | ultimas 200 iteraciones de +0.4159 a +0.4159, 1500 iteraciones, 54 s
+curvado +4 grados, 1/128: Cl=+0.8230 Cd=0.0164 | ultimas 200 iteraciones de +0.8217 a +0.8236, 1500 iteraciones, 53 s
+curvado +8 grados, 1/128: Cl=+1.1467 Cd=0.0288 | ultimas 200 iteraciones de +1.1467 a +1.1468, 1500 iteraciones, 55 s
+curvado +12 grados, 1/128: Cl=+0.9689 Cd=0.1968 | ultimas 200 iteraciones de -0.6011 a +1.9094 NO SE ASIENTA, 1500 iteraciones, 55 s
+curvado +14 grados, 1/128: Cl=+0.9826 Cd=0.2113 | ultimas 200 iteraciones de -0.8956 a +2.0153 NO SE ASIENTA, 1500 iteraciones, 56 s
+curvado +16 grados, 1/128: Cl=+1.1155 Cd=0.2916 | ultimas 200 iteraciones de -0.6355 a +1.9552 NO SE ASIENTA, 1500 iteraciones, 56 s
+curvado +18 grados, 1/128: Cl=+1.0959 Cd=0.3249 | ultimas 200 iteraciones de -0.5790 a +1.8056 NO SE ASIENTA, 1500 iteraciones, 56 s
+curvado +20 grados, 1/128: Cl=+1.2486 Cd=0.4065 | ultimas 200 iteraciones de -0.4680 a +1.8413 NO SE ASIENTA, 1500 iteraciones, 55 s
+gota +0 grados, 1/128: Cl=-0.0439 Cd=0.0162 | ultimas 200 iteraciones de -0.0440 a -0.0439, 1500 iteraciones, 56 s
+filo +1 grados, 1/128: Cl=+0.5443 Cd=0.0134 | ultimas 200 iteraciones de +0.5443 a +0.5444, 1500 iteraciones, 55 s
+filo +5 grados, 1/128: Cl=+0.9255 Cd=0.0183 | ultimas 200 iteraciones de +0.9245 a +0.9267, 1500 iteraciones, 56 s
+filo +9 grados, 1/128: Cl=+1.1881 Cd=0.0349 | ultimas 200 iteraciones de +1.1878 a +1.1884, 1500 iteraciones, 55 s
+romo +1 grados, 1/128: Cl=+0.5239 Cd=0.0133 | ultimas 200 iteraciones de +0.5239 a +0.5239, 1500 iteraciones, 52 s
+romo +5 grados, 1/128: Cl=+0.9349 Cd=0.0185 | ultimas 200 iteraciones de +0.9343 a +0.9358, 1500 iteraciones, 54 s
+romo +9 grados, 1/128: Cl=+1.1977 Cd=0.0353 | ultimas 200 iteraciones de +1.1956 a +1.1996, 1500 iteraciones, 55 s
+gurney_1 +1 grados, 1/128: Cl=+0.8041 Cd=0.0172 | ultimas 200 iteraciones de +0.8040 a +0.8043, 1500 iteraciones, 55 s
+gurney_1 +5 grados, 1/128: Cl=+1.2205 Cd=0.0252 | ultimas 200 iteraciones de +1.2205 a +1.2205, 1500 iteraciones, 52 s
+gurney_1 +9 grados, 1/128: Cl=+1.2064 Cd=0.0959 | ultimas 200 iteraciones de +0.0584 a +1.6613 NO SE ASIENTA, 1500 iteraciones, 56 s
+gurney_2 +1 grados, 1/128: Cl=+0.9439 Cd=0.0230 | ultimas 200 iteraciones de +0.9436 a +0.9441, 1500 iteraciones, 55 s
+gurney_2 +5 grados, 1/128: Cl=+1.3571 Cd=0.0322 | ultimas 200 iteraciones de +1.3571 a +1.3571, 1500 iteraciones, 53 s
+gurney_2 +9 grados, 1/128: Cl=+1.2095 Cd=0.1755 | ultimas 200 iteraciones de -0.6641 a +2.1597 NO SE ASIENTA, 1500 iteraciones, 56 s
+suelo:no +0 grados, 1/128: Cl=-0.8298 Cd=0.0167 | ultimas 200 iteraciones de -0.8298 a -0.8298, 1500 iteraciones, 54 s
+suelo:2 +0 grados, 1/128: Cl=-0.8944 Cd=0.0143 | ultimas 200 iteraciones de -0.8944 a -0.8944, 1500 iteraciones, 59 s
+suelo:0.8 +0 grados, 1/128: Cl=-0.9805 Cd=0.0158 | ultimas 200 iteraciones de -0.9805 a -0.9805, 1500 iteraciones, 50 s
+suelo:0.42 +0 grados, 1/128: Cl=-1.1066 Cd=0.0191 | ultimas 200 iteraciones de -1.1066 a -1.1065, 1500 iteraciones, 47 s
+suelo:0.3 +0 grados, 1/128: Cl=-1.2498 Cd=0.0230 | ultimas 200 iteraciones de -1.2506 a -1.2486, 1500 iteraciones, 47 s
+curvado -4 grados, 1/64: Cl=+0.1126 Cd=0.0409 | ultimas 200 iteraciones de -0.2835 a +0.7918 NO SE ASIENTA, 1500 iteraciones, 40 s
+curvado +0 grados, 1/64: Cl=+0.4259 Cd=0.0171 | ultimas 200 iteraciones de +0.4258 a +0.4259, 1500 iteraciones, 41 s
+curvado +4 grados, 1/64: Cl=+0.7422 Cd=0.0230 | ultimas 200 iteraciones de +0.7390 a +0.7465 NO SE ASIENTA, 1500 iteraciones, 43 s
+curvado +8 grados, 1/64: Cl=+0.8227 Cd=0.1447 | ultimas 200 iteraciones de -0.5390 a +1.2924 NO SE ASIENTA, 1500 iteraciones, 40 s
+gota +0 grados, 1/64: Cl=+0.0376 Cd=0.0207 | ultimas 200 iteraciones de +0.0373 a +0.0381, 1500 iteraciones, 39 s
+filo +1 grados, 1/64: Cl=+0.4897 Cd=0.0171 | ultimas 200 iteraciones de +0.4897 a +0.4897, 1500 iteraciones, 38 s
+filo +5 grados, 1/64: Cl=+0.6358 Cd=0.0675 | ultimas 200 iteraciones de -0.3802 a +1.0601 NO SE ASIENTA, 1500 iteraciones, 39 s
+filo +9 grados, 1/64: Cl=+0.7857 Cd=0.1557 | ultimas 200 iteraciones de -0.5105 a +1.4015 NO SE ASIENTA, 1500 iteraciones, 39 s
+romo +1 grados, 1/64: Cl=+0.4892 Cd=0.0171 | ultimas 200 iteraciones de +0.4891 a +0.4892, 1500 iteraciones, 38 s
+romo +5 grados, 1/64: Cl=+0.6799 Cd=0.0783 | ultimas 200 iteraciones de -0.3743 a +1.0545 NO SE ASIENTA, 1500 iteraciones, 38 s
+romo +9 grados, 1/64: Cl=+0.8381 Cd=0.1671 | ultimas 200 iteraciones de -0.5130 a +1.3806 NO SE ASIENTA, 1500 iteraciones, 40 s
+gurney_1 +1 grados, 1/64: Cl=+0.6981 Cd=0.0194 | ultimas 200 iteraciones de +0.6980 a +0.6981, 1500 iteraciones, 40 s
+gurney_1 +5 grados, 1/64: Cl=+0.8632 Cd=0.0909 | ultimas 200 iteraciones de -0.3420 a +1.2434 NO SE ASIENTA, 1500 iteraciones, 39 s
+gurney_1 +9 grados, 1/64: Cl=+1.1338 Cd=0.2164 | ultimas 200 iteraciones de -0.4226 a +1.6228 NO SE ASIENTA, 1500 iteraciones, 40 s
+gurney_2 +1 grados, 1/64: Cl=+0.6811 Cd=0.0191 | ultimas 200 iteraciones de +0.6805 a +0.6817, 1500 iteraciones, 39 s
+gurney_2 +5 grados, 1/64: Cl=+0.8769 Cd=0.0871 | ultimas 200 iteraciones de -0.3309 a +1.2418 NO SE ASIENTA, 1500 iteraciones, 28 s
+gurney_2 +9 grados, 1/64: Cl=+1.0985 Cd=0.2136 | ultimas 200 iteraciones de -0.4163 a +1.6237 NO SE ASIENTA, 1500 iteraciones, 26 s
+
+== Veredicto con celdas de 1/128 de la cuerda
+1. 4412 a -4 y 0 grados: +0.068 y +0.006 (limite 0,08) APRUEBA (algun caso no se asienta)
+2. 4412 a 4 y 8 grados: -0.8 y -8.2 % (limite 10) APRUEBA
+3. 0024 a 0 grados: -0.0439 (limite 0,02) SUSPENDE
+4. efecto suelo frente al ideal, a 2, 0,8, 0,42 y 0,3 cuerdas: +2.2 %, -0.8 %, -9.6 %, -14.4 % (limite 10 en 0,8 y 0,42) APRUEBA
+5. gurney_1: aumento [0.26  0.295 0.018] (ensayo [0.34, 0.383, 0.391]), media -49 % (limite 25) SUSPENDE (algun caso no se asienta)
+5. gurney_2: aumento [0.4   0.432 0.021] (ensayo [0.482, 0.545, 0.565]), media -46 % (limite 25) SUSPENDE (algun caso no se asienta)
+6. canto romo menos filo: [-0.02   0.009  0.01 ] (limite 0,04 en cada angulo) APRUEBA
+7. desprendimiento: 8: 1.15, 12: 0.97, 14: 0.98, 16: 1.12, 18: 1.10, 20: 1.25; maximo 1.25 a 20 grados (real, cerca de 1,5 a 14-16; limite: antes de 20 y hasta 1,8) SUSPENDE
+Resistencia del 4412 a -4, 0, 4 y 8 grados (ensayos, 0,006 a 0,011): 0.0343, 0.0129, 0.0164, 0.0288
+
+== Veredicto con celdas de 1/64 de la cuerda
+1. 4412 a -4 y 0 grados: +0.123 y +0.016 (limite 0,08) SUSPENDE (algun caso no se asienta)
+2. 4412 a 4 y 8 grados: -10.5 y -34.2 % (limite 10) SUSPENDE (algun caso no se asienta)
+3. 0024 a 0 grados: +0.0376 (limite 0,02) SUSPENDE
+5. gurney_1: aumento [0.208 0.227 0.348] (ensayo [0.34, 0.383, 0.391]), media -30 % (limite 25) SUSPENDE (algun caso no se asienta)
+5. gurney_2: aumento [0.191 0.241 0.313] (ensayo [0.482, 0.545, 0.565]), media -53 % (limite 25) SUSPENDE (algun caso no se asienta)
+6. canto romo menos filo: [-0.001  0.044  0.052] (limite 0,04 en cada angulo) SUSPENDE (algun caso no se asienta)
+Resistencia del 4412 a -4, 0, 4 y 8 grados (ensayos, 0,006 a 0,011): 0.0409, 0.0171, 0.0230, 0.1447
+
+409 s en total

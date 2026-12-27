@@ -1,0 +1,10 @@
+ideal sin suelo: carga 0.998
+ideal h=2.0: carga 1.053, cociente 1.055
+ideal h=0.8: carga 1.189, cociente 1.191
+ideal h=0.42: carga 1.473, cociente 1.476
+ideal h=0.3: carga 1.756, cociente 1.759
+tunel sin suelo: carga 0.920 Cd=0.0056 (20 s)
+tunel h=2.0, suelo movil: carga 0.965 Cd=0.0050 cociente 1.049 (ideal 1.055, -0.6 %) mitades 0.965 0.965 (20 s)
+tunel h=0.8, suelo movil: carga 1.082 Cd=0.0060 cociente 1.176 (ideal 1.191, -1.3 %) mitades 1.082 1.082 (20 s)
+tunel h=0.42, suelo movil: carga 1.308 Cd=0.0071 cociente 1.421 (ideal 1.476, -3.7 %) mitades 1.308 1.307 (21 s)
+tunel h=0.3, suelo movil: carga 1.514 Cd=0.0121 cociente 1.645 (ideal 1.759, -6.5 %) mitades 1.514 1.514 (19 s)

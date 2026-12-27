@@ -1,0 +1,28 @@
+# Perfiles aerodinamicos: una gota simetrica (NACA 0024) y un perfil curvado (NACA 4412) sobre peana
+# x = cuerda (borde de ataque en x=0), y = espesor, z = envergadura
+units("mm")
+c = 120.0     # cuerda
+env = 160.0   # envergadura
+n = 48        # puntos por cara
+
+# Semiespesor NACA de 4 cifras con borde de salida cerrado (ultimo coeficiente 0.1036)
+def esp(x, t) = 5 * t * (0.2969 * sqrt(x) - 0.1260 * x - 0.3516 * x * x + 0.2843 * x * x * x - 0.1036 * x * x * x * x)
+# Linea media: curvatura maxima m en la posicion p
+def med(x, m, p) = (m / (p * p) * (2 * p * x - x * x) if x < p else m / ((1 - p) * (1 - p)) * (1 - 2 * p + 2 * p * x - x * x)) if m > 0 else 0
+def inc(x, m, p) = atan(2 * m / (p * p) * (p - x) if x < p else 2 * m / ((1 - p) * (1 - p)) * (p - x)) if m > 0 else 0
+# Reparto en coseno: mas puntos en los bordes, donde el perfil gira mas
+def xc(i) = 0.5 - 0.5 * cos(pi * i / n)
+def sup(x, t, m, p) = (c * (x - esp(x, t) * sin(inc(x, m, p))), c * (med(x, m, p) + esp(x, t) * cos(inc(x, m, p))))
+def inf(x, t, m, p) = (c * (x + esp(x, t) * sin(inc(x, m, p))), c * (med(x, m, p) - esp(x, t) * cos(inc(x, m, p))))
+def naca(t, m, p) = [sup(xc(n - i), t, m, p) for i in range(n)] + [inf(xc(i), t, m, p) for i in range(n)]
+
+gota = extrude2d(naca(0.24, 0, 0.4), 0, env)
+  | mat("esmalte_rojo", color=(0.72, 0.06, 0.06), metallic=0.0, roughness=0.22)
+curvado = extrude2d(naca(0.12, 0.04, 0.4), 0, env) | move(0, 90, 0)
+  | mat("esmalte_azul", color=(0.05, 0.16, 0.50), metallic=0.0, roughness=0.22)
+
+# Peanas con el contorno del perfil algo mas grande
+def peana(t, m, p) = extrude2d(naca(t, m, p) | offset2d(9, join="round", segs=6), -8, 0) | bevel(top_rim, 1.2, segs=2)
+peana_gota = peana(0.24, 0, 0.4) | mat("grafito", color=(0.06, 0.06, 0.07), metallic=0.1, roughness=0.5)
+peana_curvado = peana(0.12, 0.04, 0.4) | move(0, 90, 0) | mat("grafito", color=(0.06, 0.06, 0.07), metallic=0.1, roughness=0.5)
+section(gota, env / 2)

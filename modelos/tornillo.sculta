@@ -1,0 +1,53 @@
+# Tornillo M10 x 50 de cabeza hexagonal (ISO 4014), arandela (ISO 7089) y tuerca (ISO 4032)
+# Eje Z. Apoyo de la cabeza en z=0, cabeza hacia +Z, punta en z=-L.
+units("mm")
+d = 10.0            # diametro nominal
+P = 1.5             # paso
+L = 50.0            # longitud bajo cabeza
+b = 26.0            # longitud roscada
+s = 16.0            # entre caras
+k = 6.4             # altura de la cabeza
+m = 8.4             # altura de la tuerca
+H = P * sqrt(3) / 2 # altura del triangulo fundamental a 60 grados
+aj = 0.05           # ajuste radial 6H/6g (valor medio de la tolerancia)
+zt = -L + 5         # apoyo inferior de la tuerca
+
+r2 = d / 2                 # cresta
+r1 = d / 2 - 5 / 8 * H     # donde acaba el flanco recto
+r3 = d / 2 - 17 / 24 * H   # fondo redondeado del tornillo (d3)
+
+# --- Rosca -------------------------------------------------------------------
+# La seccion perpendicular al eje de una rosca de una entrada es siempre la misma, girada.
+# v = distancia al fondo del filete en pasos (0 fondo, 0.5 cresta); perfil ISO: cresta P/8, flanco 60, fondo P/4.
+def radio(v, a, f, g) = g + (f - g) * (8 * v) * (8 * v) if v < 1/8 else (f + (a - f) * (v - 1/8) * 16/5 if v < 7/16 else a)
+def seccion(a, f, g, n) = [(radio(min(i, n - i) / n, a, f, g) * cos(2 * pi * i / n), radio(min(i, n - i) / n, a, f, g) * sin(2 * pi * i / n)) for i in range(n)]
+# El barrido admite 256 puntos: se barren 5 vueltas (48 pasos por vuelta) y se repiten.
+def cinco_vueltas(a, f, g) = sweep(seccion(a, f, g, 32), [(0, 0, 5 * P * i / 240) for i in range(241)], twist=360 * 5)
+def rosca(a, f, g, n) = cinco_vueltas(a, f, g) | add(cinco_vueltas(a, f, g), at=[(0, 0, 5 * P * i) for i in range(1, n)]) | move(0, 0, -L - 2)
+
+# --- Cuerpo ------------------------------------------------------------------
+def hexagono(z0, h) = cyl(s / 2 / cos(rad(30)), h, segs=6, z0=z0)
+_punta = revolve([(0, -L), (r3 - 0.3, -L), (r2 + 0.2, -L + r2 - r3 + 0.5), (r2 + 0.2, -L + b - 0.4), (r3 - 0.6, -L + b + 1.2), (0, -L + b + 1.2)], segs=96)
+_roscado = rosca(r2 - aj, r1 - aj, r3 - aj, 4) | intersect(_punta)
+_cana = revolve([(0, -L + b - 2.5), (r3 - 0.2, -L + b - 2.5), (r2, -L + b), (r2, -0.4)] + [(r2 + 0.4 - 0.4 * cos(rad(a)), -0.4 + 0.4 * sin(rad(a))) for a in range(15, 91, 15)] + [(r2 + 0.4, 1), (0, 1)], segs=96)
+# Chaflan de 30 grados de la cabeza y cara de apoyo
+_disco = revolve([(0, 0), (7.4, 0), (7.4, 0.4), (10, 0.4), (10, k - (10 - 7.6) * tan(rad(30))), (7.6, k), (0, k)], segs=96)
+_cabeza = hexagono(0, k) | intersect(_disco)
+# Marca de clase de resistencia 8.8 en relieve
+_ocho = pipe(1.35, 0.75, 0.5) | move(0, -1.05, 0) | add(pipe(1.15, 0.6, 0.5) | move(0, 1.15, 0))
+_marca = cyl(0.36, 0.5, segs=20, at=(0, -1.95, 0)) | add(_ocho, at=[(-2.1, 0, 0), (2.1, 0, 0)]) | move(0, 0, k + 0.05)
+
+tornillo = _cabeza | add(_cana) | add(_roscado) | add(_marca)
+  | mat("acero_cincado", color=(0.70, 0.72, 0.74), metallic=0.95, roughness=0.28)
+
+arandela = pipe(10, 5.25, 2, segs=96) | align(z, max, 0) | bevel(between(top, sides), 0.3)
+  | mat("acero_arandela", color=(0.62, 0.64, 0.66), metallic=0.95, roughness=0.36)
+
+# --- Tuerca: la fresa interior es la misma rosca con el ajuste hacia fuera y en la misma fase --
+_cuerpo = hexagono(zt, m) | intersect(revolve([(0, zt), (7.6, zt), (10, zt + (10 - 7.6) * tan(rad(30))), (10, zt + m - (10 - 7.6) * tan(rad(30))), (7.6, zt + m), (0, zt + m)], segs=96))
+_avell = cone(5.5, 3.5, 2 * tan(rad(30)), segs=96) 
+tuerca = _cuerpo | cut(rosca(r2 + aj, r1 + aj, r1 + aj, 3))
+  | cut(_avell | align_z0(zt - 0.01)) | cut(_avell | rot(180, 0, 0) | align(z, max, zt + m + 0.01))
+  | mat("acero_tuerca", color=(0.72, 0.66, 0.48), metallic=0.95, roughness=0.32)
+
+assert clearance(tornillo, tuerca) > 0.02, "la tuerca roza con el tornillo"

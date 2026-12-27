@@ -1,0 +1,4 @@
+curvado +12 grados, 60 celdas: Cl=+1.824 (referencia +1.669, dif +0.155, +9.3 %) de +1.824 a +1.824  Cd=0.0223 de 0.0223 a 0.0223  mitades +1.821 +1.828 | 16 s
+curvado +16 grados, 60 celdas: Cl=+2.195 (referencia +2.089, dif +0.105, +5.0 %) de +2.195 a +2.195  Cd=0.0349 de 0.0349 a 0.0349  mitades +2.192 +2.197 | 16 s
+curvado +20 grados, 60 celdas: Cl=+2.432 (referencia +2.509, dif -0.077, -3.1 %) de +2.432 a +2.432  Cd=0.0523 de 0.0523 a 0.0523  mitades +2.433 +2.432 | 5 s
+curvado +24 grados, 60 celdas: Cl=+2.467 (referencia +2.929, dif -0.463, -15.8 %) de +2.467 a +2.467  Cd=0.0726 de 0.0726 a 0.0726  mitades +2.469 +2.464 | 7 s

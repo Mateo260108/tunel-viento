@@ -1,0 +1,21 @@
+# Perfil NACA 4412 de 120 mm para el cuarto examen del tunel de viento: como acaba por detras (notas/tunel.md)
+# filo: cerrado en punta · romo: con el canto de 0,25 % de la formula original, como los ensayos · gurney_1 y gurney_2: labio del 1 y el 2 % de la cuerda
+units("mm")
+c = 120.0
+env = 160.0
+n = 48
+g = 0.6       # grosor del labio (0,5 % de la cuerda)
+
+def esp(x, k) = 0.6 * (0.2969 * sqrt(x) - 0.1260 * x - 0.3516 * x * x + 0.2843 * x * x * x - k * x * x * x * x)
+def med(x) = 0.25 * (0.8 * x - x * x) if x < 0.4 else (0.2 + 0.8 * x - x * x) / 9
+def inc(x) = atan(0.5 * (0.4 - x) if x < 0.4 else 2 * (0.4 - x) / 9)
+def xc(i) = 0.5 - 0.5 * cos(pi * i / n)
+def sup(x, k) = (c * (x - esp(x, k) * sin(inc(x))), c * (med(x) + esp(x, k) * cos(inc(x))))
+def inf(x, k) = (c * (x + esp(x, k) * sin(inc(x))), c * (med(x) - esp(x, k) * cos(inc(x))))
+def cara(k) = [sup(xc(n - i), k) for i in range(n)]
+def labio(h) = cara(0.1036) + [inf(xc(i), 0.1036) for i in range(n - 2)] + [inf(1 - g / c, 0.1036), (c - g, 0 - h), (c, 0 - h)]
+
+filo = extrude2d(cara(0.1036) + [inf(xc(i), 0.1036) for i in range(n)], 0, env)
+romo = extrude2d(cara(0.1015) + [inf(xc(i), 0.1015) for i in range(n + 1)], 0, env) | move(0, 40, 0)
+gurney_1 = extrude2d(labio(0.01 * c), 0, env) | move(0, 80, 0)
+gurney_2 = extrude2d(labio(0.02 * c), 0, env) | move(0, 120, 0)

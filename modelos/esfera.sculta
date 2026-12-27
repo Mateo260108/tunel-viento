@@ -1,0 +1,3 @@
+# Esfera de 100 mm para examinar el tunel de viento: su resistencia se conoce muy bien
+units("mm")
+esfera = sphere(50, segs=96)

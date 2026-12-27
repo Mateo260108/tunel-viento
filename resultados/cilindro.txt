@@ -1,0 +1,8 @@
+cilindro 30 mm, Re 22000, 10.00 celdas, ley 0: Cd=1.192 (ensayos 1.2, -1 %) por posicion [1.141, 1.244] bloques ±0.046, oscilacion lateral 0.007 | 19 s
+cilindro 30 mm, Re 22000, 7.50 celdas, ley 0: Cd=1.164 (ensayos 1.2, -3 %) por posicion [1.071, 1.257] bloques ±0.049, oscilacion lateral 0.003 | 8 s
+cilindro 2 mm, Re 1500, 0.67 celdas, ley 0: Cd=2.814 (ensayos 1.0, +181 %) por posicion [2.547, 2.779, 2.865, 3.062] bloques ±0.000, oscilacion lateral 1.424 | 29 s
+cilindro 2 mm, Re 1500, 0.50 celdas, ley 0: Cd=3.496 (ensayos 1.0, +250 %) por posicion [3.781, 2.756, 3.017, 4.43] bloques ±0.000, oscilacion lateral 0.262 | 13 s
+cilindro 30 mm, Re 22000, 10.00 celdas, ley 3: Cd=0.123 (ensayos 1.2, -90 %) por posicion [0.047, 0.199] bloques ±0.000, oscilacion lateral 0.092 | 19 s
+cilindro 30 mm, Re 22000, 7.50 celdas, ley 3: Cd=0.091 (ensayos 1.2, -92 %) por posicion [0.176, 0.007] bloques ±0.000, oscilacion lateral 0.068 | 8 s
+cilindro 2 mm, Re 1500, 0.67 celdas, ley 3: Cd=nan (ensayos 1.0, +nan %) por posicion [2.514, nan, 2.888, 3.436] bloques ±nan, oscilacion lateral nan | 30 s
+cilindro 2 mm, Re 1500, 0.50 celdas, ley 3: Cd=3.499 (ensayos 1.0, +250 %) por posicion [3.951, 3.037, 2.07, 4.94] bloques ±0.000, oscilacion lateral 1.710 | 13 s

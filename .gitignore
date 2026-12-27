@@ -1,0 +1,9 @@
+__pycache__/
+node_modules/
+.venv/
+.env
+.pytest_cache/
+target/
+salida/tunel/
+cfd/casos/
+.gpu.turno

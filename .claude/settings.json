@@ -1,0 +1,37 @@
+{
+ "permissions": {
+  "deny": [
+   "Artifact",
+   "ArtifactComments",
+   "ArtifactData",
+   "AskUserQuestion",
+   "Skill",
+   "PowerShell",
+   "ScheduleWakeup",
+   "SendUserFile",
+   "ReportFindings",
+   "MarkChapter",
+   "SearchPlugins",
+   "SuggestPluginInstall",
+   "SuggestSkills",
+   "mcp__claude-artifacts",
+   "mcp__ccd_turn",
+   "mcp__ccd_session__*",
+   "mcp__ccd_connectors",
+   "mcp__ccd_directory",
+   "mcp__ccd_host",
+   "mcp__ccd_pr",
+   "mcp__ccd_settings",
+   "mcp__ccd_sidebar",
+   "mcp__ccd_view",
+   "mcp__ccd_window",
+   "mcp__visualize",
+   "mcp__terminal",
+   "mcp__computer-use",
+   "mcp__claude-in-chrome",
+   "mcp__claude-code-remote",
+   "mcp__mcp-registry",
+   "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c"
+  ]
+ }
+}
