@@ -124,3 +124,11 @@ Con roce de más, el aire de abajo se frena menos, la capa no engorda por dentro
 Con la receta de las alas, a Re = 22 000 y 10 celdas de diámetro: resistencia 0,37 y 0,24 en dos posiciones, 0,31 de media (ensayo, 1,2). Sin ley de pared daba 1,19, pero esa receta no sirve para las alas.
 Por qué, con cuentas: la capa se despega en laminar, como debe, con theta de unas 0,03 celdas y Re_theta de unos 66. Con H = 6 las ondas llegan a n = 9 en unas 6 celdas (0,6 diámetros), pasa a turbulenta y `paso_capa` le da H = 1,4-2,2, es decir, la pega otra vez. En la realidad, a esas alturas el aire ya está lejos de la pared.
 **Arreglo que probar:** una burbuja solo se vuelve a pegar si Re_delta* en el despegue pasa de unos 400-500 (Owen y Klanfer, 1953; comprobar la fuente antes de usarlo). Aquí es de unos 260; en el 4412, Re_theta es de unos 600 y Re_delta* pasa de 2000. Es el mismo criterio para todas las piezas, sin mirar la forma.
+## Ley de pared con lo medido: criterio (fijado antes de medir en el túnel)
+**Referencia nueva: la capa resuelta fina** (`prototipo/capa_sa.py`): Spalart-Allmaras en 2D, celdas hasta la pared, avanzando desde un punto con la presión dada. Placa: Cf un 4-9 % por debajo de Kármán-Schoenherr.
+Con la presión de NeuralFoil en el 4412 a 4 grados da su mismo grosor (0,6 a 0,95 de la cuerda: ±1 %) y su misma H (±0,1).
+**Examen con subida de presión:** gota NACA 0024 a 0 grados, Re = 800 000, todo turbulento (`--ncrit 0 --chi 3`), 240 celdas, una posición. La referencia arranca en x/c = 0,1 con el theta del túnel y sigue con la velocidad que mide el túnel (`borde.py`).
+En x/c = 0,4, 0,5, 0,6, 0,7, 0,8 y 0,9, mientras la referencia siga pegada:
+- **D.** Cf a ±15 % o a ±0,0003, lo que sea mayor.
+- **E.** Grosor de desplazamiento (theta por H) a ±10 %.
+Además, la placa sigue aprobando A, B y C. El 4412 no se usa para decidir si la ley vale.
