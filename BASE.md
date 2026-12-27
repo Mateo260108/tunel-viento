@@ -8,6 +8,9 @@
 - **Referencias y límites fijados** en `banco/criterios.py`, explicados en `notas/criterios.md`. El 4412 se compara con el NACA TN 1945 a Re = 800 000 (0,01, 0,37, 0,74 y 1,01 a -4, 0, 4 y 8 grados), no con la recta de Abbott,
   que es de Reynolds más altos: con él, el prototipo falla por un 27 y un 37 % a 4 y 8 grados. `examen.py` aún imprime la recta de Abbott.
 - **Capa límite: ley 4** (`notas/capa-limite.md`; leerla antes de tocar la pared). Se depura con la placa plana, nunca con el 4412. Un modelo turbulento correcto dará unos 0,87 y 1,24 a 4 y 8 grados: no se ajusta nada para acercarse al ensayo.
+- **4412, decisión de Mateo (27-12-2026, 20:03):** «Haz un checkpoint en el límite normal o aceptable, y luego sigue probando. Si ves que la cosa no mejora de ahí, ciérralo». Cómo se aplica:
+  - *Nivel normal* = lo que da un simulador turbulento correcto (NeuralFoil todo turbulento): 0,00, 0,44, 0,87 y 1,24 a -4, 0, 4 y 8 grados, a ±0,05 en los dos primeros y ±5 % en los otros. Al llegar, commit y etiqueta local `checkpoint-4412`.
+  - Después, dos intentos de verdad distintos de acercarse al ensayo (0,74 y 1,01), sin ajustar nada para que salga. Si no mejora, se cierra **este punto**: se publica suspendido frente al ±5 % de la ficha, con los dos números, y se pasa al siguiente.
 - Al revisar código de Qwen4, repasar también lo que los tests no miran: ya coló un signo de eje.
 - La pared inclinada tragaba aire porque el deslizamiento variaba de celda a celda; se suaviza a lo largo de la pared. Si algo falla en una pared, mirar primero el balance de masa por enlaces.
 - `amort` (viscosidad en la frontera entre mallas) no es gratis: con aire laminar, 0.
