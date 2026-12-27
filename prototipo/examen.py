@@ -1,6 +1,6 @@
 """Examen del tunel de viento con casos de resultado conocido (criterio en notas/tunel.md).
 Uso: examen.py esfera | 4412 [angulos] | 0024 [angulos] | filo, romo, gurney_1 o gurney_2 [angulos] (cuarto examen: prototipo/canto.py)   opciones: --celdas 60 (por cuerda) --niveles 3 (1 = malla unica) --t 15 (tiempos previos) --medio 5 --desfases 1 (hasta 4 posiciones de la malla: da la media y el margen)
---ancho 8 (celdas de envergadura) --plano 1 (una sola celda de ancho: lo mismo, mucho antes) --tunel 2 (tamano) --margen 40 (mm de malla fina alrededor) --dex 0 --dez 0 (desfase de la pieza en celdas)
+--ancho 8 (celdas de envergadura) --plano 1 (una sola celda de ancho: lo mismo, mucho antes) --tunel 2 (tamano) --margen 40 (mm de malla fina alrededor) --dex 0 --dez 0 (desfase de la pieza en celdas) --banda 0 (con un numero, cada malla cubre esas celdas suyas alrededor de la pieza, en vez de una caja)
 ajustes de la pared: --cs 0.1 --ley 3 --dmin 0.1 --nupared 0 --lejos 1.6 --mezcla 1 --canto 0.5"""
 import sys, time, json
 import numpy as np
@@ -25,12 +25,12 @@ def esfera():
     print(f"esfera Re=100, {d} celdas: Cd={m[0]:.4f} (referencia {ref:.3f}, {100 * (m[0] / ref - 1):+.1f} %)  lateral={m[1]:+.4f} {m[2]:+.4f}  mitades {a[0]:.4f} {b[0]:.4f} | {dt:.0f} s, {v:.0f} Mceldas/s", flush=True)
 def tunel_perfil(P, dx, b, g):
     """tunel de un perfil de 120 mm de cuerda; devuelve tambien cuantos pasos finos hay en cada paso que se le pide"""
-    k = dict(U=op("U", 0.1), cs=op("cs", 0.1), suelo=False, lado="periodico", ley=op("ley", 3), dmin=op("dmin", 0.1), nupared=op("nupared", 0.0), lejos=op("lejos", 1.6), mezcla=op("mezcla", 1.0), canto=op("canto", 0.5), popa=op("popa", 1), ang=g); y = (-80 - b / 2, -80 + b / 2); n = op("niveles", 3); mg = op("margen", 40); v = np.vstack([q[0] for q in P.values()]); lo, hi = v.min(0), v.max(0)
+    k = dict(U=op("U", 0.1), cs=op("cs", 0.0 if op("ley", 3) == 4 else 0.1), suelo=False, lado="periodico", ley=op("ley", 3), hib=op("hib", 0.02), masa=op("masa", 1.0), dmin=op("dmin", 0.1), nupared=op("nupared", 0.0), lejos=op("lejos", 1.6), mezcla=op("mezcla", 1.0), canto=op("canto", 0.5), popa=op("popa", 1), ang=g); y = (-80 - b / 2, -80 + b / 2); n = op("niveles", 3); mg = op("margen", 40); v = np.vstack([q[0] for q in P.values()]); lo, hi = v.min(0), v.max(0)
     P = {k: (q[0] + np.array([op("dex", 0.0), 0, op("dez", 0.0)]) * dx, q[1]) for k, q in P.items()}   # desfase de la pieza respecto a la malla, en celdas
     if n == 1: return Tunel(P, (-600, 960, *y, -600, 600), dx, 120, op("re", 8e5), **k), 1
     from anidado import Anidado
-    t = op("tunel", 2.0); C = [(-600 * t, 960 * t, *y, -600 * t, 600 * t)] + [(lo[0] - mg * 2 ** j, hi[0] + 2 * mg * 2 ** j, *y, lo[2] - mg * 2 ** j, hi[2] + mg * 2 ** j) for j in range(n - 2, -1, -1)]
-    return Anidado({k: q for k, q in P.items()}, C, dx, 120, op("re", 8e5), amort=op("amort", 0.01), cada=op("cada", 16), plano=bool(op("plano", 0)), **k), 2 ** (n - 1)
+    t = op("tunel", 2.0); C = [(-600 * t, 960 * t, *y, -600 * t, 600 * t)] + [(lo[0] - mg * 2 ** j, hi[0] + 2 * mg * 2 ** j, *y, lo[2] - mg * 2 ** j, hi[2] + mg * 2 ** j) for j in range(n - 2, -1, -1)]; ba = op("banda", 0)
+    return Anidado(P, C[:1] if ba else C, dx, 120, op("re", 8e5), banda=ba, niveles=n if ba else 0, amort=op("amort", 0.01), cada=op("cada", 16), plano=bool(op("plano", 0)), **k), 2 ** (n - 1)
 def perfil(pieza, angs):
     v, f = soldar(*leer("salida/perfil.glb" if pieza in ("curvado", "gota") else "salida/examen-canto.glb")[pieza]); c = op("celdas", 60); dx = 120 / c; v = v[:, [0, 2, 1]] * [1, -1, 1]
     v = v - [0, 0, dict(curvado=90, romo=40, gurney_1=80, gurney_2=120).get(pieza, 0)]
@@ -40,7 +40,7 @@ def perfil(pieza, angs):
         R = []; t0 = time.time(); r = np.radians(g); q = lambda F: (F[2] * np.cos(r) - F[0] * np.sin(r), F[0] * np.cos(r) + F[2] * np.sin(r))
         for ex, ez in D:
             T, paso1 = tunel_perfil({pieza: (v + np.array([ex, 0, ez]) * dx, f)}, dx, b, g); m, a, z, dt, vel = corre(T, 1 / (120 * b), c / op("U", 0.1) / paso1, op("t", 15.0), op("medio", 5.0)); R.append((*q(m), q(a)[0], q(z)[0])); del T
-        R = np.array(R); L, C = R[:, 0].mean(), R[:, 1].mean(); ref = 0.0 if pieza == "gota" else 0.105 * (g + 3.9)
+        R = np.array(R); L, C = R[:, 0].mean(), R[:, 1].mean(); ref = 0.0 if pieza == "gota" else {-4: 0.01, 0: 0.37, 4: 0.74, 8: 1.01}.get(g, 0.105 * (g + 3.9)) if pieza == "curvado" and op("re", 8e5) == 8e5 else 0.105 * (g + 3.9)   # el 4412, contra su ensayo a este Reynolds (banco/criterios.py); lo demas, contra la recta de Abbott
         print(f"{pieza} {g:+.0f} grados, {c} celdas: Cl={L:+.4f} (referencia {ref:+.4f}, dif {L - ref:+.4f}" + (f", {100 * (L / ref - 1):+.1f} %" if ref > 0.5 else "") + f") de {R[:, 0].min():+.3f} a {R[:, 0].max():+.3f}  Cd={C:.4f} de {R[:, 1].min():.4f} a {R[:, 1].max():.4f}  mitades {R[0, 2]:+.3f} {R[0, 3]:+.3f} | {time.time() - t0:.0f} s", flush=True)
 if __name__ == "__main__":
     k = sys.argv[1]; A = []

@@ -44,7 +44,8 @@ if __name__ == "__main__":
     print(f"placa {gira:g} grados, celda {dx:g} mm, {T.celdas / 1e6:.2f} M celdas por paso grueso, {time.time() - t0:.0f} s | fuerza a lo largo y a traves (x1000): {1e3 * (F[[0, 2]] @ e) / (1000 * dx):.3f} {1e3 * (F[[0, 2]] @ n) / (1000 * dx):.3f}")
     for s in S[::2]: print(f"  x={s['x']:.0f}: Cf={1e3 * s['cf']:.3f} frente a KS {1e3 * s['ks']:.3f} ({100 * (s['cf'] / s['ks'] - 1):+.1f} %)  Re_th={s['re']:.0f} H={s['H']:.2f} d99={s['d99']:.1f} celdas, y+ por celda {s['ut'] / T.fino.p.nu:.0f}, Ue={s['ue'] / 0.1:.3f}, area {s['area']:.3f}")
     print("  de 300 a 850 mm, " + "; ".join(f"{l}: roce aplicado / ley = {q:.3f}, ley {c:.3f}" for l, q, c in T.neto))
-    th = np.array([s["theta"] for s in S]); cf = np.array([s["cf"] for s in S]); w = (X >= 400) & (X <= 800); q = 0.5 * cf[w]; ig = (0.5 * (q[1:] + q[:-1]) * np.diff(X[w])).sum(); print(f"  balance de 400 a 800: crece theta {th[w][-1] - th[w][0]:.3f} mm, integral de Cf/2 {ig:.3f} mm ({100 * ((th[w][-1] - th[w][0]) / ig - 1):+.0f} %)", flush=True)
+    th = np.array([s["theta"] for s in S]); cf = np.array([s["cf"] for s in S]); w = (X >= 400) & (X <= 800); q = 0.5 * cf[w]; ig = (0.5 * (q[1:] + q[:-1]) * np.diff(X[w])).sum(); H, ue = (np.array([s[k] for s in S])[w] for k in ("H", "ue")); a = (H + 2) * th[w] / ue; pr = (0.5 * (a[1:] + a[:-1]) * np.diff(ue)).sum(); dt = th[w][-1] - th[w][0]
+    print(f"  balance de 400 a 800: crece theta {dt:.3f} mm, integral de Cf/2 {ig:.3f} mm ({100 * (dt / ig - 1):+.0f} %); contando que el aire de fuera acelera ({pr:.3f} mm), {100 * ((dt + pr) / ig - 1):+.0f} %", flush=True)
     if "--perfil" in sys.argv:
         s = min(S, key=lambda s: abs(s["x"] - op("perfil", 600.0)))
         for y, u, c in list(zip(s["y"], s["u"], s["chi"]))[:24]: print(f"    y+={y:7.0f} u+={u:6.2f} (ley {float(u_mas(y)):6.2f})  chi={c:7.1f} (ley {0.41 * y:7.1f})")

@@ -8,3 +8,4 @@ salida/tunel/
 cfd/casos/
 .gpu.turno
 .rust/
+.tmp/

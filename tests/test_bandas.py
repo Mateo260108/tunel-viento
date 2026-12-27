@@ -15,7 +15,7 @@ def cilindro(d, y0, y1, n=48): t = np.linspace(0, 2 * np.pi, n + 1)[:-1]; return
 
 
 def monta(plano=True, **k):
-    v, f = cilindro(20, -40, 40); return Anidado({"c": (v, f)}, [(-160, 320, -8, 8, -160, 160)], 1.0, 20, 40, U=0.08, cs=0.0, suelo=False, lado="periodico", ley=0, plano=plano, banda=10, niveles=4, **k)
+    v, f = cilindro(20, -40, 40); return Anidado({"c": (v, f)}, [(-160, 320, -8, 8, -160, 160)], 1.0, 20, 40, U=0.08, cs=0.0, suelo=False, lado="periodico", ley=0, plano=plano, banda=10, niveles=4, amort=0.0, **k)
 
 
 @pytest.mark.parametrize("plano", [True, False])
@@ -29,7 +29,8 @@ def test_nadie_lee_de_una_celda_apagada(plano):
 
 
 def test_la_banda_da_lo_mismo_que_la_caja():
-    """cilindro a Re = 40, estela quieta: resistencia de los libros, 1,5 a 1,6 (aqui algo mas, por el tunel estrecho), y simetrica"""
+    """cilindro a Re = 40, estela quieta: resistencia de los libros, 1,5 a 1,6 (aqui algo mas, por el tunel estrecho), y simetrica.
+    Sin `amort`: la viscosidad anadida en la frontera entre mallas es aqui un 25 % de la del aire y sube la resistencia un 4 %"""
     T = monta(); T.avanza(2600); F = T.fuerzas(100).sum(0) / 20; v, f = cilindro(20, -40, 40)
-    K = Anidado({"c": (v, f)}, [(-160, 320, -8, 8, -160, 160)] + [(-20 * 2 ** j, 20 * 2 ** j, -8, 8, -20 * 2 ** j, 20 * 2 ** j) for j in (2, 1, 0)], 1.0, 20, 40, U=0.08, cs=0.0, suelo=False, lado="periodico", ley=0, plano=True); K.avanza(2600); G = K.fuerzas(100).sum(0) / 20
+    K = Anidado({"c": (v, f)}, [(-160, 320, -8, 8, -160, 160)] + [(-20 * 2 ** j, 20 * 2 ** j, -8, 8, -20 * 2 ** j, 20 * 2 ** j) for j in (2, 1, 0)], 1.0, 20, 40, U=0.08, cs=0.0, suelo=False, lado="periodico", ley=0, plano=True, amort=0.0); K.avanza(2600); G = K.fuerzas(100).sum(0) / 20
     assert F[0] == pytest.approx(G[0], rel=0.02) and 1.5 < F[0] < 1.8 and abs(F[2]) < 0.01

@@ -9,11 +9,13 @@
   que es de Reynolds más altos: con él, el prototipo falla por un 27 y un 37 % a 4 y 8 grados. `examen.py` aún imprime la recta de Abbott.
 - **Capa límite: ley 4** (`notas/capa-limite.md`; leerla antes de tocar la pared). Se depura con la placa plana, nunca con el 4412. Un modelo turbulento correcto dará unos 0,87 y 1,24 a 4 y 8 grados: no se ajusta nada para acercarse al ensayo.
 - Al revisar código de Qwen4, repasar también lo que los tests no miran: ya coló un signo de eje.
+- La pared inclinada tragaba aire porque el deslizamiento variaba de celda a celda; se suaviza a lo largo de la pared. Si algo falla en una pared, mirar primero el balance de masa por enlaces.
+- `amort` (viscosidad en la frontera entre mallas) no es gratis: con aire laminar, 0.
 - Reservado: NACA 0012 a Re = 6 millones y 10 grados. No se mide ni se mira hasta la prueba final.
 - Licencias: de fieldcraft se puede coger código citándolo; de FluidX3D y Fluidcraft, nada.
 ## Plan
-1. Capa límite en el prototipo: placa plana (falta el balance con la malla girada) → 4412 con la ley 4 → examen entero → desprendimiento y cilindro con la misma receta
-2. Rust y wgpu: estudiar fieldcraft y decidir si se parte de él → núcleo → mallas anidadas → pared → examen en la NVIDIA y en la Intel
+1. Capa límite en el prototipo: placa plana (aprobada) → 4412 con la ley 4 → examen entero → desprendimiento y cilindro con la misma receta
+2. Rust y wgpu, con núcleo propio (fieldcraft no tiene mallas anidadas; por qué, en `notas/rust.md`): núcleo → mallas anidadas → pared → examen en la NVIDIA y en la Intel
 3. Detalles menores que una celda: refinado automático
 4. Transición
 5. Prueba final con los datos reservados
@@ -28,8 +30,9 @@
 ## Mapa
 - `herramientas/turno.py sim|qwen|estado` reparte la gráfica · `glb.py` lee GLB (mm, Z arriba) · `corte.py` suelda y corta mallas
 - `prototipo/lbm.py` simulador de malla única: `paso` (choque, pared, roce), `enlaces` (distancias a la pared), clase `Tunel` · `anidado.py` clase `Anidado`, la que se usa
-- `prototipo/examen.py esfera | 4412 | 0024 | filo | romo | gurney_1 | gurney_2 [ángulos] --celdas --niveles --desfases` · `suelo.py` · `cilindro.py` · `canto.py` (tandas del labio)
+- `prototipo/examen.py esfera | 4412 | 0024 | filo | romo | gurney_1 | gurney_2 [ángulos] --celdas --niveles --desfases --banda --plano` · `suelo.py` · `cilindro.py` · `canto.py` (tandas del labio)
 - `prototipo/sa.py` modelo y ley de pared (`sa_tasas`, `u_mas`, `u_tau`) · `sa_transporte.py` un paso de chi · en `lbm.py`: `turbia` (chi en la pared), `curva`, `difiere` · en `anidado.py`: `hondura`, `junto` (bandas)
+- `prototipo/pared.py` punto de referencia de la pared: `lee_pared` y `suaviza_pared`
 - `prototipo/placa.py` examen de la pared (`--dx --gira --niveles --perfil`) · `donde.py` primera celda que se descontrola en la placa · `estable.py` si una pared se amplifica sola (5 s, procesador) · `banco/capa.py` placa y espesores
 - `prototipo/desprende.py` capa límite por rebanadas con las presiones del túnel (Thwaites, Michel, Head) · `diagnostico.py`, `simetria.py`, `prueba_anidado.py` controles
 - `prototipo/rival_neuralfoil.py` · `pieza.py` mide una pieza suelta (hoy hay que decirle `--ala`)

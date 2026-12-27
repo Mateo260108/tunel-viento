@@ -24,18 +24,28 @@ Se ajusta y se depura aquí, **no con el 4412**. Placa de 1000 mm y Re = 2 millo
 - La turbulencia en el punto de referencia se mide, no se supone la de la ley logarítmica: a 2,5 celdas ya es un 30-40 % menor.
 - Al medir perfiles, saltarse las celdas del borde entre mallas (-3 y -4): no se promedian.
 - El rebote es exacto para un perfil recto si solo se interpola la parte lineal de cada población y la curva (cuadrado y cubo de la velocidad) se evalúa **una celda por debajo de la pared**, siguiendo la recta.
-### Resultados
-27-12-2026, celdas de 2 mm, punto a 1,6 celdas, `hib` 0,02, 2,5 pasadas, en x = 0,7 (`placa.py --dx 2 --gira G --t 2.5`). **A y C aprueban; B suspende con la malla girada.** Falta la tabla del criterio tal cual: x = 0,6 y 0,8, y celdas de 1 mm con la pared actual.
-| Giro | Roce frente a Kármán-Schoenherr (A, ±10 %) | Balance (B, ±15 %) | Roce que recibe la pieza / el de la ley, arriba y abajo |
-|---|---|---|---|
-| 0 | +0,0 % ✔ | -6 % ✔ | 1,11 y 1,11 |
-| 15 | +1,0 % ✔ | **-27 %** ✘ | 1,67 y 1,44 |
-| 15, conservando la masa celda a celda (`masa` 1) | +2,0 % ✔ | **-32 %** ✘ | 1,72 y 1,42 |
-| 30 | +0,9 % ✔ | **-20 %** ✘ | 1,05 y 0,89 |
-| 30, con `masa` 1 | +0,8 % ✔ | **-18 %** ✘ | 1,01 y 0,88 |
+### Resultados (27-12-2026, `placa.py`, punto a 1,6 celdas, `hib` 0,02, 2,5 pasadas): A, B y C aprueban
+| Giro | Celda | Roce frente a Kármán-Schoenherr en 0,6 y 0,8 (A, ±10 %) | Balance (B, ±15 %) | Con el término de presión | Fuerza total a lo largo (x1000) |
+|---|---|---|---|---|---|
+| 0 | 2 mm | +0,1 y +0,6 % ✔ | -7 % ✔ | +3 % | 9,27 |
+| 15 | 2 mm | -1,6 y -1,7 % ✔ | -9 % ✔ | 0 % | 10,38 |
+| 30 | 2 mm | -0,4 y -1,1 % ✔ | -10 % ✔ | +1 % | 10,05 |
+| 0 | 1 mm | -1,9 y -0,9 % ✔ | -5 % ✔ | +4 % | 9,41 |
+| 15 | 1 mm | -4,3 y -2,7 % ✔ | -5 % ✔ | +5 % | 9,65 |
 
-Antes de evaluar la curva bajo la pared, el balance a 15 grados daba -37 % con 2 mm. Con 1 mm la última medida es de una versión anterior: roce a -2 % y balance a -28 %.
-**Qué queda por entender:** girada, la pieza cuenta más roce del que el aire pierde. O la suma de fuerzas por enlaces lleva un término que no es roce (con la pared que se mueve, ese método no es invariante: Wen y otros 2014), o la pared aún empuja el aire. Lo separa un test con el perfil recto exacto.
+C: girar cambia el roce un 2,4 % como mucho (límite 10). El criterio B no cuenta que el aire de fuera acelera (de 1,025 a 1,034 entre 400 y 800 mm); con ese término sale la última columna del balance. El límite se aplica al criterio como se escribió.
+### Por qué fallaba B con la malla girada (-27 %): la pared se tragaba aire
+Balance exacto de lo que cruza cada enlace en un trozo de placa (400 a 800 mm, 2 mm, 15 grados), en unidades del roce de la ley: el aire pierde 1,44 y la pieza recibe 1,44, así que la suma de fuerzas estaba bien. Pero la pared tragaba 0,77 de masa,
+que salía con la velocidad de deslizamiento (0,64 U): adelgazaba la capa límite y daba a la pieza un impulso que no es roce.
+- **Causa:** el deslizamiento cambiaba un 1,6 % de celda a celda, porque el punto de referencia cae en sitios distintos entre celdas y el perfil es curvo. Esa variación va acompasada con la escalera de la malla, y lo que cruza la pared ya no suma
+  cero. El cálculo a partir del deslizamiento predecía -1,06 y se midió -1,09. `masa` 1 no lo arreglaba porque comparaba con la velocidad de la celda, que lleva la misma variación.
+- **Arreglo:** el punto se lee en un núcleo aparte y se suaviza a lo largo de la pared (`pared.py`, gaussiana de 1,6 celdas), y la masa sobrante se quita con el impulso que lleva (`masa` 1, ahora por defecto). La fuga baja a 0,15 y la pieza
+  recibe 1,01 veces la ley. A 30 grados quedan 0,23 de fuga y 1,28.
+- La fuerza **por trozos** de una pared inclinada sube y baja un 20-40 % según dónde se corte; la total, no.
+- `tests/test_pared_recta.py` pone el perfil recto exacto: alineada, la pared es exacta (1 %); inclinada no traga aire, pero quedan restos en G² (hasta 0,9 veces el roce a 45 grados).
+### La amortiguación entre mallas no es gratis
+`amort` 0,01 añade viscosidad en la frontera entre mallas. En un cilindro a Re = 40 sube la resistencia de 1,691 a 1,753; sin ella, la malla de dos niveles da lo mismo que una única del nivel de fuera (1,690), así que el acople está bien.
+Una única fina da 1,659; bandas de 10 celdas y 4 niveles, 1,746; la caja, 1,738; bandas de 24, 1,700. **Pendiente: ver cuánto pesa en la estela de los perfiles.**
 ## Lo que se puede esperar del 4412
 NeuralFoil, que imita a XFOIL, con el aire turbulento desde el morro (punto forzado al 1 %): 0,00, 0,44, 0,87 y 1,24 a -4, 0, 4 y 8 grados, y máximo 1,60 a 16. Con transición libre: 0,04, 0,48, 0,92, 1,30 y 1,59.
 El ensayo da 0,01, 0,37, 0,74 y 1,01. La figura se ha releído entera, ejes incluidos, y la lectura es buena. **Un modelo turbulento que funcione bien se quedará, por tanto, a un +17 y un +23 % en 4 y 8 grados.** No se ajusta nada para acercarse: se publica lo que salga, al lado de los dos.
