@@ -7,10 +7,12 @@
 - Qwen4 escribe el código y Claude lo guía (la ficha, «Cómo»). Qwen4 y el simulador, siempre con `herramientas/turno.py`.
 - **Referencias y límites fijados** en `banco/criterios.py`, explicados en `notas/criterios.md`. El 4412 se compara con el NACA TN 1945 a Re = 800 000 (0,01, 0,37, 0,74 y 1,01 a -4, 0, 4 y 8 grados), no con la recta de Abbott,
   que es de Reynolds más altos: con él, el prototipo falla por un 27 y un 37 % a 4 y 8 grados. `examen.py` aún imprime la recta de Abbott.
+- **Capa límite: ley 4** (`notas/capa-limite.md`; leerla antes de tocar la pared). Se depura con la placa plana, nunca con el 4412. Un modelo turbulento correcto dará unos 0,87 y 1,24 a 4 y 8 grados: no se ajusta nada para acercarse al ensayo.
+- Al revisar código de Qwen4, repasar también lo que los tests no miran: ya coló un signo de eje.
 - Reservado: NACA 0012 a Re = 6 millones y 10 grados. No se mide ni se mira hasta la prueba final.
 - Licencias: de fieldcraft se puede coger código citándolo; de FluidX3D y Fluidcraft, nada.
 ## Plan
-1. Capa límite en el prototipo: referencia y criterio en un commit → Spalart-Allmaras con la ley de pared → examen entero → desprendimiento y cilindro con la misma receta
+1. Capa límite en el prototipo: placa plana (falta el balance con la malla girada) → 4412 con la ley 4 → examen entero → desprendimiento y cilindro con la misma receta
 2. Rust y wgpu: estudiar fieldcraft y decidir si se parte de él → núcleo → mallas anidadas → pared → examen en la NVIDIA y en la Intel
 3. Detalles menores que una celda: refinado automático
 4. Transición
@@ -22,11 +24,13 @@
   Rehacerlo: `rustup-init` de static.rust-lang.org con `RUSTUP_HOME` y `CARGO_HOME` en `.rust/`, `--no-modify-path`, perfil mínimo.
 - **wgpu 31 comprobado** con un cálculo pequeño en las dos gráficas, con Vulkan y con DirectX 12. En Vulkan las dos admiten números de 16 bits; en DirectX 12, no. Enlace máximo por búfer: 1 GB en la Intel y 2 GB en la NVIDIA, así que una malla grande
   va repartida en varios. Compilar wgpu de cero, 1 minuto. Encargos en Rust a Qwen4: su test es un `.py` que llama a `rust.cargo`; sin probar todavía.
-- OpenFOAM v2606: `../blender-2-0/openfoam`. Se lanza con `cfd/foam.py`.
+- OpenFOAM v2606: `../Automovilismo/blender-2-0/openfoam`. Se lanza con `cfd/foam.py`.
 ## Mapa
 - `herramientas/turno.py sim|qwen|estado` reparte la gráfica · `glb.py` lee GLB (mm, Z arriba) · `corte.py` suelda y corta mallas
 - `prototipo/lbm.py` simulador de malla única: `paso` (choque, pared, roce), `enlaces` (distancias a la pared), clase `Tunel` · `anidado.py` clase `Anidado`, la que se usa
 - `prototipo/examen.py esfera | 4412 | 0024 | filo | romo | gurney_1 | gurney_2 [ángulos] --celdas --niveles --desfases` · `suelo.py` · `cilindro.py` · `canto.py` (tandas del labio)
+- `prototipo/sa.py` modelo y ley de pared (`sa_tasas`, `u_mas`, `u_tau`) · `sa_transporte.py` un paso de chi · en `lbm.py`: `turbia` (chi en la pared), `curva`, `difiere` · en `anidado.py`: `hondura`, `junto` (bandas)
+- `prototipo/placa.py` examen de la pared (`--dx --gira --niveles --perfil`) · `donde.py` primera celda que se descontrola en la placa · `estable.py` si una pared se amplifica sola (5 s, procesador) · `banco/capa.py` placa y espesores
 - `prototipo/desprende.py` capa límite por rebanadas con las presiones del túnel (Thwaites, Michel, Head) · `diagnostico.py`, `simetria.py`, `prueba_anidado.py` controles
 - `prototipo/rival_neuralfoil.py` · `pieza.py` mide una pieza suelta (hoy hay que decirle `--ala`)
 - `banco/` código nuevo del examen: `criterios.py` (casos y límites), `nota.py` (`nota`, `tabla`) · `encargos/` encargos a Qwen4 · `tests/` (en el procesador; `TUNEL_GPU=1` para la gráfica)

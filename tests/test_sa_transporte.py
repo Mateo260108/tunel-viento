@@ -2,12 +2,12 @@ import numpy as np, pytest, warp as wp
 from sa_transporte import transporta
 
 
-def corre(c, u, nu, pasos=1, bid=None, d=None, per=1, fijo=None):
+def corre(c, u, nu, pasos=1, bid=None, d=None, per=1, lejos=0.0):
     """u: funcion (x, y, z) -> (ux, uy, uz) o vector; d: distancia a la pared"""
     c = np.asarray(c, np.float32); n = c.shape; I = np.stack(np.meshgrid(*map(np.arange, n), indexing="ij"), -1).astype(float)
     U = np.broadcast_to(np.asarray(u(I) if callable(u) else u, np.float32), (*n, 3)).copy(); B = np.full(n, -1, np.int32) if bid is None else bid.astype(np.int32); D = np.full(n, 1e6, np.float32) if d is None else np.broadcast_to(np.asarray(d, np.float32), n).copy()
     a, b = wp.array(c, dtype=float, device="cpu"), wp.array(c, dtype=float, device="cpu"); U = wp.array(U, dtype=wp.vec3, device="cpu"); B = wp.array(B, dtype=wp.int32, device="cpu"); D = wp.array(D, dtype=float, device="cpu")
-    for _ in range(pasos): wp.launch(transporta, dim=n, inputs=[a, b, U, B, D, float(nu), per], device="cpu"); a, b = b, a
+    for _ in range(pasos): wp.launch(transporta, dim=n, inputs=[a, b, U, B, D, float(nu), per, float(lejos)], device="cpu"); a, b = b, a
     return a.numpy()
 
 
@@ -58,3 +58,18 @@ def test_espejo():
     r = np.random.default_rng(1); n = (14, 3, 14); c = r.uniform(1, 9, n); u = lambda I: np.stack([0.05 * np.sin(I[..., 2]), 0.03 * np.cos(I[..., 0]), 0.05 * np.cos(I[..., 0] * 0.7)], -1); d = np.full(n, 5.0)
     f = corre(c, u, 1e-3, 1, None, d); m = lambda I: u(np.stack([I[..., 0], I[..., 1], 13 - I[..., 2]], -1)) * [1, 1, -1]
     assert corre(c[:, :, ::-1], m, 1e-3, 1, None, d)[:, :, ::-1] == pytest.approx(f, rel=1e-4)
+
+
+@pytest.mark.parametrize("ejes", [(0, 1), (0, 2), (1, 2)])
+def test_solo_produce_lo_que_gira(ejes):
+    """aire que gira (u = w x r): produce cb1 * 2w; aire que solo se estira (la misma cizalla con el otro signo): nada"""
+    a, b = ejes; k = 0.002
+    for s, om in ((-1, 2 * k), (1, 0.0)):
+        def u(I): U = np.zeros(I.shape); U[..., a] = k * (I[..., b] - 4) * s; U[..., b] = k * (I[..., a] - 4); return U
+        assert corre(np.full((9, 9, 9), 3.0), u, 1e-9, 1, per=0)[4, 4, 4] == pytest.approx(3 * (1 + 0.1355 * om), rel=1e-6)
+
+
+def test_torbellino_bajo_el_punto_de_referencia():
+    """con velocidad en linea recta hasta la pared, la produccion es la de la ley logaritmica: crece como lejos / distancia"""
+    d = np.arange(9) + 0.5; u = lambda I: np.stack([1e-3 * I[..., 2], 0 * I[..., 0], 0 * I[..., 0]], -1); f = corre(np.full((9, 1, 9), 3.0), u, 1e-12, 1, None, d, lejos=3.0)[4, 0]
+    assert f[1:-1] / 3 - 1 == pytest.approx(0.1355 * 1e-3 * np.maximum(1, 3.0 / d[1:-1]), rel=2e-2)
