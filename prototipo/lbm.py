@@ -106,6 +106,7 @@ def paso(g: wp.array4d(dtype=wp.float32), h: wp.array4d(dtype=wp.float32), bid: 
             if p.ley > 1: nl = NL[b, o]; ur = R[b] * u0; s3 = 3.0 * w[i] * r0 * (wp.dot(c, ur) - wp.dot(ur, nl) * wp.dot(c, nl))   # desliza sobre la cara que corta este enlace
             if q < 0.5:
                 X2 = x + cx[i]; Y2 = y + cy[i]; Z2 = z + cz[i]
+                if p.lado == 1: Y2 = (Y2 + n[1]) % n[1]
                 if Q[b, i] < 0.0 and Y2 >= 0 and Y2 < n[1] and Z2 >= 0 and Z2 < n[2]: vv = 2.0 * q * a0 + (1.0 - 2.0 * q) * g[o, X2, Y2, Z2] + 2.0 * s3
                 else: vv = a0 + 2.0 * s3
             else: vv = (a0 + (2.0 * q - 1.0) * g[i, x, y, z]) / (2.0 * q) + s3 / q
@@ -143,8 +144,9 @@ def dentro(m: wp.uint64, a: wp.vec3i, o: wp.vec3, dx: float, bid: wp.array3d(dty
     if q.result and q.sign < 0.0: bid[x, y, z] = -2
 
 @wp.func
-def solida(bid: wp.array3d(dtype=wp.int32), x: int, y: int, z: int):
-    n = bid.shape
+def solida(bid: wp.array3d(dtype=wp.int32), x: int, y0: int, z: int, per: int):
+    n = bid.shape; y = y0
+    if per == 1: y = (y0 + n[1]) % n[1]
     if x < 0 or y < 0 or z < 0 or x >= n[0] or y >= n[1] or z >= n[2]: return False
     return bid[x, y, z] == -2 or bid[x, y, z] == -6
 
@@ -163,7 +165,7 @@ def pegadas(m: wp.uint64, o: wp.vec3, dx: float, dmin: float, rendija: float, bi
                         if a.result and b.result and a.t + b.t < rendija * dx: bid[x, y, z] = -6   # provisional: `enlaces` tiene que saber que es una rendija tapada; luego pasa a -2
 
 @wp.kernel
-def cerca(m: wp.uint64, o: wp.vec3, dx: float, bid: wp.array3d(dtype=wp.int32), cuenta: wp.array(dtype=wp.int32), lista: wp.array(dtype=wp.vec3i)):
+def cerca(m: wp.uint64, o: wp.vec3, dx: float, per: int, bid: wp.array3d(dtype=wp.int32), cuenta: wp.array(dtype=wp.int32), lista: wp.array(dtype=wp.vec3i)):
     x, y, z = wp.tid()
     if bid[x, y, z] == -2 or bid[x, y, z] == -6: return
     c = o + dx * wp.vec3(float(x), float(y), float(z)); q = wp.mesh_query_point_no_sign(m, c, 1.75 * dx)
@@ -171,13 +173,13 @@ def cerca(m: wp.uint64, o: wp.vec3, dx: float, bid: wp.array3d(dtype=wp.int32), 
     toca = False
     for i in range(1, 19):
         v = wp.vec3(float(cx[i]), float(cy[i]), float(cz[i])); L = wp.length(v); h = wp.mesh_query_ray(m, c, v / L, L * dx)
-        if h.result or solida(bid, x + cx[i], y + cy[i], z + cz[i]): toca = True
+        if h.result or solida(bid, x + cx[i], y + cy[i], z + cz[i], per): toca = True
     if toca:
         k = wp.atomic_add(cuenta, 0, 1)
         if k < lista.shape[0]: lista[k] = wp.vec3i(x, y, z); bid[x, y, z] = k
 
 @wp.kernel
-def enlaces(m: wp.uint64, o: wp.vec3, dx: float, bid: wp.array3d(dtype=wp.int32), lista: wp.array(dtype=wp.vec3i), Q: wp.array2d(dtype=wp.float32), N: wp.array(dtype=wp.vec4), NL: wp.array2d(dtype=wp.vec3), R: wp.array(dtype=wp.mat33), cara: wp.array(dtype=wp.int32), canto: float, popa: wp.vec3):
+def enlaces(m: wp.uint64, o: wp.vec3, dx: float, per: int, bid: wp.array3d(dtype=wp.int32), lista: wp.array(dtype=wp.vec3i), Q: wp.array2d(dtype=wp.float32), N: wp.array(dtype=wp.vec4), NL: wp.array2d(dtype=wp.vec3), R: wp.array(dtype=wp.mat33), cara: wp.array(dtype=wp.int32), canto: float, popa: wp.vec3):
     b = wp.tid(); e = lista[b]; c = o + dx * wp.vec3(float(e[0]), float(e[1]), float(e[2])); q = wp.mesh_query_point_no_sign(m, c, 3.0 * dx); s = wp.mesh_eval_position(m, q.face, q.u, q.v); d = c - s; L = wp.length(d)
     nn = d / wp.max(L, 1e-9)
     if L < 1e-4 * dx: nn = wp.mesh_eval_face_normal(m, q.face)
@@ -187,10 +189,12 @@ def enlaces(m: wp.uint64, o: wp.vec3, dx: float, bid: wp.array3d(dtype=wp.int32)
         pc = s
         v = wp.vec3(float(cx[i]), float(cy[i]), float(cz[i])); l = wp.length(v); h = wp.mesh_query_ray(m, c, v / l, l * dx)
         if h.result: Q[b, i] = wp.max(h.t / (l * dx), 1e-3); a += 6.0 * w[i] * v; NL[b, i] = h.normal; pc = c + v / l * h.t
-        elif solida(bid, e[0] + cx[i], e[1] + cy[i], e[2] + cz[i]):   # la vecina esta pegada a la pared por fuera: el enlace acaba en ella
+        elif solida(bid, e[0] + cx[i], e[1] + cy[i], e[2] + cz[i], per):   # la vecina esta pegada a la pared por fuera: el enlace acaba en ella
             k = wp.mesh_query_point_no_sign(m, c + dx * v, 0.5 * dx); Q[b, i] = 1.0; a += 6.0 * w[i] * v; NL[b, i] = nn
             if k.result: NL[b, i] = wp.mesh_eval_face_normal(m, k.face); pc = wp.mesh_eval_position(m, k.face, k.u, k.v)
-            if bid[e[0] + cx[i], e[1] + cy[i], e[2] + cz[i]] == -6 and wp.dot(NL[b, i], v) > -0.1 * l: NL[b, i] = -v / l   # boca de una rendija cerrada: la tapa mira hacia el enlace
+            ye = e[1] + cy[i]
+            if per == 1: ye = (ye + bid.shape[1]) % bid.shape[1]
+            if bid[e[0] + cx[i], ye, e[2] + cz[i]] == -6 and wp.dot(NL[b, i], v) > -0.1 * l: NL[b, i] = -v / l   # boca de una rendija cerrada: la tapa mira hacia el enlace
         nl = NL[b, i]
         if Q[b, i] >= 0.0 and wp.dot(nl, nn) < 0.7 and wp.dot(s - pc, nl) > 0.05 * dx:   # rincon o rendija: la otra pared esta delante, no a la vuelta de una arista
             rincon = True; t = nl - wp.dot(nl, nn) * nn; t = t - wp.dot(t, e1) * e1
@@ -223,9 +227,9 @@ class Tunel:
             V.append(v); T.append(f + k); k += len(v); s.dueno.append(np.full(len(f), j))
         s.dueno = np.concatenate(s.dueno); s.malla = m = wp.Mesh(wp.array(np.vstack(V), dtype=wp.vec3), wp.array(np.vstack(T).ravel(), dtype=wp.int32)); s.V, s.T = np.vstack(V), np.vstack(T)
         s.dmin = dmin; wp.launch(pegadas, dim=tuple(n), inputs=[m.id, o, float(dx), float(dmin), float(rendija), s.bid]) if dmin > 0 else None
-        cu = wp.zeros(1, dtype=wp.int32); li = wp.zeros(6_000_000, dtype=wp.vec3i); wp.launch(cerca, dim=tuple(n), inputs=[m.id, o, float(dx), s.bid, cu, li]); nb = int(cu.numpy()[0]); assert nb <= 6_000_000
+        cu = wp.zeros(1, dtype=wp.int32); li = wp.zeros(6_000_000, dtype=wp.vec3i); wp.launch(cerca, dim=tuple(n), inputs=[m.id, o, float(dx), p.lado, s.bid, cu, li]); nb = int(cu.numpy()[0]); assert nb <= 6_000_000
         s.nb = nb; s.lista = li[:max(nb, 1)]; s.Q = wp.full((max(nb, 1), 19), -1.0, dtype=wp.float32); s.N = wp.zeros(max(nb, 1), dtype=wp.vec4); s.cara = wp.zeros(max(nb, 1), dtype=wp.int32); s.F = wp.zeros(max(nb, 1), dtype=wp.vec3); s.NL = wp.zeros((max(nb, 1), 19), dtype=wp.vec3); s.R = wp.zeros(max(nb, 1), dtype=wp.mat33)
-        if nb: wp.launch(enlaces, dim=nb, inputs=[m.id, o, float(dx), s.bid, s.lista, s.Q, s.N, s.NL, s.R, s.cara, float(canto), wp.vec3(float(np.cos(p.ang)), 0.0, float(np.sin(p.ang))) * float(popa)])
+        if nb: wp.launch(enlaces, dim=nb, inputs=[m.id, o, float(dx), p.lado, s.bid, s.lista, s.Q, s.N, s.NL, s.R, s.cara, float(canto), wp.vec3(float(np.cos(p.ang)), 0.0, float(np.sin(p.ang))) * float(popa)])
         wp.launch(tapa, dim=tuple(n), inputs=[s.bid])
         s.quien = s.dueno[s.cara.numpy()[:nb]] if nb else np.zeros(0, int)
         s.g = wp.zeros((19, *n), dtype=wp.float32); s.h = wp.zeros((19, *n), dtype=wp.float32); s.M = wp.zeros((1, 1, 1), dtype=wp.vec4); s.nm = 0

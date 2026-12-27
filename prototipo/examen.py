@@ -1,6 +1,6 @@
 """Examen del tunel de viento con casos de resultado conocido (criterio en notas/tunel.md).
 Uso: examen.py esfera | 4412 [angulos] | 0024 [angulos] | filo, romo, gurney_1 o gurney_2 [angulos] (cuarto examen: prototipo/canto.py)   opciones: --celdas 60 (por cuerda) --niveles 3 (1 = malla unica) --t 15 (tiempos previos) --medio 5 --desfases 1 (hasta 4 posiciones de la malla: da la media y el margen)
---ancho 8 (celdas de envergadura) --tunel 2 (tamano) --margen 40 (mm de malla fina alrededor) --dex 0 --dez 0 (desfase de la pieza en celdas)
+--ancho 8 (celdas de envergadura) --plano 1 (una sola celda de ancho: lo mismo, mucho antes) --tunel 2 (tamano) --margen 40 (mm de malla fina alrededor) --dex 0 --dez 0 (desfase de la pieza en celdas)
 ajustes de la pared: --cs 0.1 --ley 3 --dmin 0.1 --nupared 0 --lejos 1.6 --mezcla 1 --canto 0.5"""
 import sys, time, json
 import numpy as np
@@ -30,11 +30,11 @@ def tunel_perfil(P, dx, b, g):
     if n == 1: return Tunel(P, (-600, 960, *y, -600, 600), dx, 120, op("re", 8e5), **k), 1
     from anidado import Anidado
     t = op("tunel", 2.0); C = [(-600 * t, 960 * t, *y, -600 * t, 600 * t)] + [(lo[0] - mg * 2 ** j, hi[0] + 2 * mg * 2 ** j, *y, lo[2] - mg * 2 ** j, hi[2] + mg * 2 ** j) for j in range(n - 2, -1, -1)]
-    return Anidado({k: q for k, q in P.items()}, C, dx, 120, op("re", 8e5), amort=op("amort", 0.01), cada=op("cada", 16), **k), 2 ** (n - 1)
+    return Anidado({k: q for k, q in P.items()}, C, dx, 120, op("re", 8e5), amort=op("amort", 0.01), cada=op("cada", 16), plano=bool(op("plano", 0)), **k), 2 ** (n - 1)
 def perfil(pieza, angs):
     v, f = soldar(*leer("salida/perfil.glb" if pieza in ("curvado", "gota") else "salida/examen-canto.glb")[pieza]); c = op("celdas", 60); dx = 120 / c; v = v[:, [0, 2, 1]] * [1, -1, 1]
     v = v - [0, 0, dict(curvado=90, romo=40, gurney_1=80, gurney_2=120).get(pieza, 0)]
-    b = op("ancho", 8) * dx
+    b = (1 if op("plano", 0) else op("ancho", 8)) * dx
     D = [(0, 0), (0.25, 0.5), (0.5, 0.25), (0.75, 0.75)][:op("desfases", 1)]   # posiciones de la pieza respecto a la malla (x, z), en celdas
     for g in angs:
         R = []; t0 = time.time(); r = np.radians(g); q = lambda F: (F[2] * np.cos(r) - F[0] * np.sin(r), F[0] * np.cos(r) + F[2] * np.sin(r))

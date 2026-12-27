@@ -48,7 +48,7 @@ def al_grueso(gf: wp.array4d(dtype=wp.float32), ga: wp.array4d(dtype=wp.float32)
     for i in range(2):
         for j in range(2):
             for k in range(2):
-                x = 2 * (e[0] - c0[0]) + i; y = 2 * (e[1] - c0[1]) + j; z = 2 * (e[2] - c0[2]) + k
+                x = 2 * (e[0] - c0[0]) + i; y = (2 * (e[1] - c0[1]) + j) % pf.n[1]; z = 2 * (e[2] - c0[2]) + k
                 if bf[x, y, z] != -2: d1, u1, S1 = estado(gf, x, y, z, pf.nu, pf.cs); d2, u2, S2 = estado(ga, x, y, z, pf.nu, pf.cs); dr += d1; u += u1; S += 0.5 * (S1 + S2); W += 1.0
     if W > 0.0: escribe(hc, e[0], e[1], e[2], dr / W, u / W, S * (2.0 / W), pc.nu, pc.cs)
 
@@ -62,15 +62,19 @@ def promedia(g: wp.array4d(dtype=wp.float32), h: wp.array4d(dtype=wp.float32), b
 class Anidado:
     """cajas: de fuera a dentro, en mm; dx: celda del nivel mas fino. Las caras interiores se ajustan a la malla de fuera.
     abiertas: caras (0..5 = x0 x1 y0 y1 z0 z1) en las que un nivel interior puede llegar al limite del tunel (simetria y=0, suelo)."""
-    def __init__(s, piezas, cajas, dx, ref, re, esponja_mm=300.0, amort=0.01, cada=16, **k):
-        s.cada = cada; m = len(cajas); s.N = []; s.c0 = []; s.fan = []; s.res = []; ant = None
+    def __init__(s, piezas, cajas, dx, ref, re, esponja_mm=300.0, amort=0.01, cada=16, plano=False, **k):
+        # plano: una sola celda de ancho en todos los niveles, para piezas iguales en todo su ancho (perfiles). Mismo resultado que con 8 y ocho veces menos trabajo
+        s.cada = cada; medio = 0.5 * (cajas[0][2] + cajas[0][3]); m = len(cajas); s.N = []; s.c0 = []; s.fan = []; s.res = []; ant = None
         for l, c in enumerate(cajas):
             d = dx * 2 ** (m - 1 - l); c = np.array(c, float).reshape(3, 2)
+            if plano and ant is None: c[1] = medio - d / 2, medio + d / 2
             if ant is None: c[:, 1] = c[:, 0] + np.round((c[:, 1] - c[:, 0]) / d) * d; T = Tunel(piezas, c.ravel(), d, ref, re, amort=amort, esponja=int(esponja_mm / d), **k)
             else:
                 P = s.N[-1]; D = 2 * d; i0 = np.round((c[:, 0] - ant[:, 0]) / D).astype(int); i1 = np.round((c[:, 1] - ant[:, 0]) / D).astype(int); per = P.p.lado == 1
                 if per: i0[1], i1[1] = 0, P.n[1]
-                i0 = np.clip(i0, 0, P.n); i1 = np.clip(i1, 0, P.n); c = ant[:, :1] + np.c_[i0, i1] * D; T = Tunel(piezas, c.ravel(), d, ref, re, amort=amort, esponja=0, **k)
+                i0 = np.clip(i0, 0, P.n); i1 = np.clip(i1, 0, P.n); c = ant[:, :1] + np.c_[i0, i1] * D; ca = c.copy()
+                if plano: ca[1] = medio - d / 2, medio + d / 2
+                T = Tunel(piezas, ca.ravel(), d, ref, re, amort=amort, esponja=0, **k)
                 nid = np.array([[i0[a] > 0, i1[a] < P.n[a]] for a in range(3)]); assert nid[0].all(), "un nivel interior no puede tocar la entrada ni la salida"
                 B = T.bid.numpy(); G = np.zeros(B.shape, bool); b = P.bid.numpy(); Q = [np.arange(P.n[a]) for a in range(3)]; prof = np.full(b.shape, 10 ** 6)
                 for a in range(3):
@@ -78,7 +82,7 @@ class Anidado:
                         if not nid[a, lado]: continue
                         q = [slice(None)] * 3; q[a] = 0 if lado == 0 else -1; G[tuple(q)] = True
                         e = (Q[a] - i0[a]) if lado == 0 else (i1[a] - 1 - Q[a]); prof = np.minimum(prof, e.reshape([-1 if t == a else 1 for t in range(3)]))
-                B[G & (B != -2)] = -3; pf = np.repeat(np.repeat(np.repeat(prof[tuple(slice(i0[a], i1[a]) for a in range(3))], 2, 0), 2, 1), 2, 2); B[(pf <= 2) & (B == -1)] = -5; b[(prof >= -3) & (prof <= 1) & (b == -1)] = -5; b[(prof == 2) & (b != -2)] = -4; b[prof > 2] = -2; T.bid = wp.array(B, dtype=wp.int32); P.bid = wp.array(b, dtype=wp.int32)
+                B[G & (B != -2)] = -3; pf = np.repeat(np.repeat(np.repeat(prof[tuple(slice(i0[a], i1[a]) for a in range(3))], 2, 0), 1 if plano else 2, 1), 2, 2); B[(pf <= 2) & (B == -1)] = -5; b[(prof >= -3) & (prof <= 1) & (b == -1)] = -5; b[(prof == 2) & (b != -2)] = -4; b[prof > 2] = -2; T.bid = wp.array(B, dtype=wp.int32); P.bid = wp.array(b, dtype=wp.int32)
                 s.fan.append(wp.array(np.argwhere(B == -3).astype(np.int32), dtype=wp.vec3i)); s.res.append(wp.array(np.argwhere(b == -4).astype(np.int32), dtype=wp.vec3i)); s.c0.append(wp.vec3i(*map(int, i0)))
             s.N.append(T); ant = c
         s.fino = s.N[-1]; s.U = s.fino.U; s.graf = {}; s.pasos = 0; s.celdas = sum(np.prod(T.n) * 2 ** l for l, T in enumerate(s.N))   # celdas actualizadas por paso grueso
