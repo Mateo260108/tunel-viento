@@ -141,6 +141,9 @@ class Anidado:
         if not hasattr(s, "nu0"): s.nu0 = [N.p.nu for N in s.N]
         for N, a in zip(s.N, s.nu0): N.p.nu = a if nu is None else a * nu / s.nu0[-1]
         s.graf = {}
+    def torbellino(s, cl, cuerda, x, z, empieza=True):
+        for T in s.N: T.torbellino(cl, cuerda, x, z, empieza)
+        s.graf = {}   # las ordenes grabadas llevan dentro los valores viejos
     def arranca(s, k, desde=0.05, escalones=6):
         """arranque suave: k pasos gruesos con aire espeso que se aclara por escalones hasta el real. Evita el golpe de poner el viento a tope de repente; no cambia la solucion final"""
         s.viscosidad()

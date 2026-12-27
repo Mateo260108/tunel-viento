@@ -43,11 +43,43 @@ que salía con la velocidad de deslizamiento (0,64 U): adelgazaba la capa límit
   recibe 1,01 veces la ley. A 30 grados quedan 0,23 de fuga y 1,28.
 - La fuerza **por trozos** de una pared inclinada sube y baja un 20-40 % según dónde se corte; la total, no.
 - `tests/test_pared_recta.py` pone el perfil recto exacto: alineada, la pared es exacta (1 %); inclinada no traga aire, pero quedan restos en G² (hasta 0,9 veces el roce a 45 grados).
+## Por qué el 4412 sale con el doble de resistencia (27-12-2026)
+Medido con `capa_perfil.py` a 4 grados: 0,020, y no baja al afinar (120, 240 y 480 celdas: 0,0200, 0,0202 y 0,0212). NeuralFoil todo turbulento da 0,0137 con la misma forma. Son tres causas distintas, y ninguna es la ley de pared:
+1. **La capa nace gorda en el morro.** La pared no puede representar una capa más fina que su punto de referencia (1,6 celdas). El grosor mínimo que sale de la ley de pared es 1,17, 0,61 y 0,32 (theta/c x1000) con 120, 240 y 480 celdas; el túnel
+   mide 1,16, 0,60 y 0,36 en x/c = 0,02, donde debería haber 0,10. La subida de presión lo multiplica luego por 3. **Arreglo: capa fina** (abajo).
+2. **`amort`**, la viscosidad en la frontera entre mallas: frena también el aire liso, un 0,6 % de la presión total por frontera, y cada malla nueva añade una. Sustituida por `hibf`: filtro híbrido más fuerte solo en la frontera, que apaga el ruido de
+   celda a celda. En aire ideal, de 0,0051 a 0,0034-0,0039.
+3. **El torbellino de arranque y los bordes.** El ala suelta al arrancar un torbellino que tarda cientos de recorridos en alejarse: a los 15-20 quita un 5 % de sustentación y mete unos 0,005 de resistencia falsa (Garrick: 1 - 2/(4 + 2t)). Y con los bordes
+   a 10 cuerdas y viento uniforme, el aire llega con la presión total torcida (de 1,011 a 0,986). **Arreglo en perfiles: campo lejano** (`Tunel.torbellino`), el torbellino que corresponde a la sustentación medida, en los bordes y en el aire inicial.
+   En piezas de verdad (3D) decae mucho antes: ahí basta un túnel grande, que con mallas anidadas no cuesta (`--tunel 8` con dos niveles más).
+| 4412 a 4 grados, una posición | Celdas | Sustentación | Resistencia |
+|---|---|---|---|
+| Aire ideal (debe dar 0,998 y 0), como estaba | 240 | 0,907 | 0,0051 |
+| ... sin `amort`, con `hibf` 0,3 | 240 | 0,908 | 0,0038 |
+| ... y túnel de 40 cuerdas en vez de 10 | 240 | 0,913 | 0,0033 |
+| ... y campo lejano (túnel de 10 cuerdas) | 120 | 0,927 | -0,0062 |
+| ... lo mismo (con túnel de 20 cuerdas, igual: 0,928) | 240 | 0,948 | -0,0010 |
+| Con roce, ley 4, como estaba | 240 | 0,850 | 0,0202 |
+| Con roce, `hibf` 0,3 y campo lejano | 240 | 0,862 | 0,0167 |
+| ... y capa fina, todo turbulento (`--fina 1 --ncrit 0`; NeuralFoil: 0,80 y 0,0137) | 240 | 0,877 | 0,0148 |
+| ... y capa fina con transición (`--ncrit 9 --chi 0.02`; NeuralFoil: 0,91 y 0,0077). Salta demasiado pronto | 240 | 0,882 | 0,0136 |
+
+**Lo que cambia hacia atrás:** todas las cifras de perfiles medidas a 15-20 recorridos, también las del prototipo, llevan ese -5 % y ese +0,005.
+**Cómo medir el error propio:** `--ideal 1` (pared que desliza sin roce) tiene que dar resistencia cero y la sustentación de los paneles (0,998 a 4 grados).
+- Al mirar presiones totales, usar la ley isoterma, log(1 + 3p)/3: con p tal cual parece que el aire gana un 1 % donde hay succión (`cp_de`).
+- Probado y descartado: sacar la velocidad de deslizamiento de la presión de la pared con Bernoulli. En aire ideal, la resistencia pasa de 0,003 a 0,023.
+### Capa fina: diseño
+Donde la capa límite cabe dentro de la celda, la malla no puede llevarla. La llevan las ecuaciones integrales (las de XFOIL) sobre las celdas de pared: cada celda lee a las de aguas arriba y avanza theta, H, el crecimiento de las ondas n y si es turbulenta.
+- `cierres.py`: laminar con Thwaites, transición con e^n (Drela y Giles, n = 9), burbuja laminar que se separa con la ley 17/Re_theta, turbulenta con Head. `fina.py`: el avance de celda en celda. `reparte.py`: cuánto desliza la pared.
+- Mientras la capa es más fina que el punto de referencia, la pared desliza a la velocidad que deja el mismo hueco (desplazamiento) y el roce entra como fuerza. Entre 0,8 y 1,2 veces ese punto se pasa poco a poco a la ley 4.
+- Da gratis la transición (punto 4 de la ficha), y es una sola receta: un cilindro se despega en laminar, porque su capa se separa antes de que crezcan las ondas; en un ala, la burbuja pasa a turbulenta y se vuelve a pegar.
 ### La amortiguación entre mallas no es gratis
 `amort` 0,01 añade viscosidad en la frontera entre mallas. En un cilindro a Re = 40 sube la resistencia de 1,691 a 1,753; sin ella, la malla de dos niveles da lo mismo que una única del nivel de fuera (1,690), así que el acople está bien.
 Una única fina da 1,659; bandas de 10 celdas y 4 niveles, 1,746; la caja, 1,738; bandas de 24, 1,700. **Pendiente: ver cuánto pesa en la estela de los perfiles.**
 ## Lo que se puede esperar del 4412
-NeuralFoil, que imita a XFOIL, con el aire turbulento desde el morro (punto forzado al 1 %): 0,00, 0,44, 0,87 y 1,24 a -4, 0, 4 y 8 grados, y máximo 1,60 a 16. Con transición libre: 0,04, 0,48, 0,92, 1,30 y 1,59.
-El ensayo da 0,01, 0,37, 0,74 y 1,01. La figura se ha releído entera, ejes incluidos, y la lectura es buena. **Un modelo turbulento que funcione bien se quedará, por tanto, a un +17 y un +23 % en 4 y 8 grados.** No se ajusta nada para acercarse: se publica lo que salga, al lado de los dos.
+**Con nuestra pieza, que acaba en filo**, y el aire turbulento desde el morro: NeuralFoil da -0,02, 0,40, 0,80 y 1,13 a -4, 0, 4 y 8 grados, máximo 1,48 a 16, y resistencia 0,0123, 0,0122, 0,0137 y 0,0168. OpenFOAM (k-omega SST, 1/128) da 0,82 y 1,15 a 4 y 8.
+Con transición libre, NeuralFoil: 0,05, 0,45, 0,91 y 1,22; resistencia 0,0083, 0,0067, 0,0077 y 0,0122. El ensayo da 0,01, 0,37, 0,74 y 1,01.
+**Corrige lo escrito antes** (0,87 y 1,24): aquello era con el canto de salida abierto de la norma NACA (0,25 % de la cuerda), no con la pieza que medimos. Con el aire turbulento, ese canto cambia un 8 % la sustentación en NeuralFoil.
+Un modelo turbulento correcto quedaría, por tanto, a un +8 y un +12 % del ensayo en 4 y 8 grados. No se ajusta nada para acercarse: se publica lo que salga, al lado de los dos.
 ## Fallo corregido de paso
 En los bordes periódicos, la pared usaba el rebote simple en vez del exacto. Corregido, el 4412 a 4 grados con 60 celdas y una posición pasa de 0,933 a 0,956. Los números publicados del prototipo llevan ese defecto.

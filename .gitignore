@@ -9,3 +9,5 @@ cfd/casos/
 .gpu.turno
 .rust/
 .tmp/
+salida/*.npz
+.tmp_*

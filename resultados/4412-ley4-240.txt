@@ -1,0 +1,4 @@
+curvado -4 grados, 240 celdas: Cl=-0.0000 (referencia +0.0100, dif -0.0100) de -0.029 a +0.025  Cd=0.0170 de 0.0157 a 0.0183  mitades -0.028 -0.029 | 65 s
+curvado +0 grados, 240 celdas: Cl=+0.4422 (referencia +0.3700, dif +0.0722) de +0.417 a +0.465  Cd=0.0165 de 0.0156 a 0.0179  mitades +0.415 +0.418 | 65 s
+curvado +4 grados, 240 celdas: Cl=+0.8723 (referencia +0.7400, dif +0.1323, +17.9 %) de +0.850 a +0.892  Cd=0.0202 de 0.0192 a 0.0216  mitades +0.849 +0.852 | 65 s
+curvado +8 grados, 240 celdas: Cl=+1.2824 (referencia +1.0100, dif +0.2724, +27.0 %) de +1.266 a +1.293  Cd=0.0276 de 0.0264 a 0.0289  mitades +1.264 +1.269 | 62 s

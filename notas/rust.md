@@ -7,3 +7,5 @@
 ## Decisión
 **Núcleo propio, traducido de `prototipo/`, y no partir de fieldcraft.** Lo que nos distingue (bandas anidadas y pared exacta) es justo lo que no tiene, y su paso AA complica las dos cosas. De él se toman, citándolo: cómo reparte los búferes,
 los tests de Couette, Poiseuille y Taylor-Green y, si hace falta, el paso AA. Antes de escribir el núcleo, leer `crates/lbm-gpu/src/lbm.wgsl` y `native.rs`.
+
+**Rehacer la instalación:** `rustup-init` de static.rust-lang.org con `RUSTUP_HOME` y `CARGO_HOME` en `.rust/`, `--no-modify-path`, perfil mínimo.

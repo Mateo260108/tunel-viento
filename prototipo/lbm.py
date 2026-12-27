@@ -6,6 +6,8 @@ import numpy as np, warp as wp
 from sa import fv1, u_tau
 from sa_transporte import transporta
 from pared import lee_pared, suaviza_pared
+from fina import avanza_capa
+from reparte import reparte
 wp.config.quiet = True
 wp.init(); wp.set_module_options({"max_unroll": 19, "enable_backward": False, "fast_math": True})
 C = np.array([[0, 0, 0], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [1, 1, 0], [-1, -1, 0], [1, -1, 0], [-1, 1, 0], [1, 0, 1], [-1, 0, -1], [1, 0, -1], [-1, 0, 1], [0, 1, 1], [0, -1, -1], [0, 1, -1], [0, -1, 1]])
@@ -56,10 +58,25 @@ class Par:
     amort: float    # viscosidad anadida en las celdas -5, junto a la frontera entre mallas
     masa: float     # ley 4: 1 = la pared conserva la masa celda a celda
     hib: float      # ley 4: parte del esfuerzo que sale de las diferencias de velocidad entre celdas (colision hibrida de Jacob, Malaspinas y Sagaut 2018); apaga el ruido de celda a celda
+    hibf: float     # ley 4: lo mismo que hib, en las celdas -5 junto a la frontera entre mallas: apaga el ruido sin frenar el aire liso, al reves que amort
+    ideal: int      # ley 4: 1 = pared que desliza sin roce, para el examen del aire ideal (resistencia cero)
+    vk: float       # torbellino de campo lejano (solo perfiles): sustentacion * cuerda * U / (4 pi), en unidades de red; en (vx, vz), en celdas, con nucleo vr
+    vx: float
+    vz: float
+    vr: float
     ang: float      # incidencia del viento en radianes (positivo: viento hacia arriba)
 
 @wp.func
 def viento(p: Par): return wp.vec3(p.U * wp.cos(p.ang), 0.0, p.U * wp.sin(p.ang))
+
+@wp.func
+def lejano(p: Par, x: int, z: int):
+    """viento lejos del ala: el uniforme mas el que mueve su sustentacion. Con el uniforme a secas, el tunel entrega aire torcido y el torbellino de arranque induce resistencia durante cientos de recorridos"""
+    V = viento(p)
+    if p.vk != 0.0: rx = float(x) - p.vx; rz = float(z) - p.vz; q = p.vk / (rx * rx + rz * rz + p.vr * p.vr); V += wp.vec3(q * rz, 0.0, -q * rx)
+    return V
+@wp.func
+def dr_lejano(p: Par, V: wp.vec3): return 1.5 * (p.U * p.U - wp.dot(V, V)) if p.vk != 0.0 else 0.0
 
 @wp.func
 def vecina(u: wp.array3d(dtype=wp.vec3), bid: wp.array3d(dtype=wp.int32), x: int, y0: int, z: int, per: int):
@@ -79,28 +96,31 @@ def difiere(u: wp.array3d(dtype=wp.vec3), bid: wp.array3d(dtype=wp.int32), x: in
     return wp.vec3()
 
 @wp.kernel
-def paso(g: wp.array4d(dtype=wp.float32), h: wp.array4d(dtype=wp.float32), bid: wp.array3d(dtype=wp.int32), Q: wp.array2d(dtype=wp.float32), N: wp.array(dtype=wp.vec4), NL: wp.array2d(dtype=wp.vec3), R: wp.array(dtype=wp.mat33), F: wp.array(dtype=wp.vec3), M: wp.array3d(dtype=wp.vec4), chi: wp.array3d(dtype=wp.float32), uc: wp.array3d(dtype=wp.vec3), roce: wp.array(dtype=wp.float32), S: wp.array(dtype=wp.vec4), D: wp.array3d(dtype=wp.float32), ua: wp.array3d(dtype=wp.vec3), p: Par, media: int, fuerza: int):
+def paso(g: wp.array4d(dtype=wp.float32), h: wp.array4d(dtype=wp.float32), bid: wp.array3d(dtype=wp.int32), Q: wp.array2d(dtype=wp.float32), N: wp.array(dtype=wp.vec4), NL: wp.array2d(dtype=wp.vec3), R: wp.array(dtype=wp.mat33), F: wp.array(dtype=wp.vec3), M: wp.array3d(dtype=wp.vec4), chi: wp.array3d(dtype=wp.float32), uc: wp.array3d(dtype=wp.vec3), roce: wp.array(dtype=wp.float32), S: wp.array(dtype=wp.vec4), D: wp.array3d(dtype=wp.float32), ua: wp.array3d(dtype=wp.vec3), G: wp.array(dtype=wp.vec4), p: Par, media: int, fuerza: int):
     x, y, z = wp.tid(); b = bid[x, y, z]; n = p.n
     if b < -1 and b != -5: return
-    V = viento(p); f = v19()
+    f = v19()
     if x == 0 or (p.ang != 0.0 and (z == 0 or z == n[2] - 1)):   # entrada (y techo y suelo si el viento va inclinado): velocidad fija
-        for i in range(19): h[i, x, y, z] = eq(i, 0.0, V)
+        V = lejano(p, x, z); dv = dr_lejano(p, V)
+        for i in range(19): h[i, x, y, z] = eq(i, dv, V)
         if p.ley == 4: uc[x, y, z] = V
         return
     if x == n[0] - 1:                                            # salida: presion fija y velocidad del vecino
         uu = wp.vec3(); dr = float(0.0)
         for i in range(19): s = g[i, x - 1, y, z]; dr += s; uu += s * wp.vec3(float(cx[i]), float(cy[i]), float(cz[i]))
         uu = uu / (1.0 + dr)
-        for i in range(19): h[i, x, y, z] = eq(i, 0.0, uu)
+        dv = dr_lejano(p, lejano(p, x, z))
+        for i in range(19): h[i, x, y, z] = eq(i, dv, uu)
         if p.ley == 4: uc[x, y, z] = uu
         return
     pared = b >= 0; chp = float(-1.0); nw = wp.vec3(); gp = wp.vec3(); us = wp.vec3(); nut = float(0.0); r0 = float(1.0); fw = wp.vec3(); u0 = wp.vec3()
     if pared and p.ley == 4:                                    # Tamaki, Harada e Imamura 2017: por debajo del punto de referencia (a p.lejos celdas de la pared) la velocidad es una recta y la viscosidad turbulenta, constante, con el mismo esfuerzo que la ley de pared. Con una recta, el rebote de Bouzidi es exacto con cualquier inclinacion
         k = N[b]; nn = wp.vec3(k[0], k[1], k[2]); dr0 = float(0.0)
         for i in range(19): dr0 += g[i, x, y, z]
-        r0 = 1.0 + dr0; u0 = wp.vec3(S[b][0], S[b][1], S[b][2]); ch = S[b][3]; m = wp.length(u0); t = roce[b]; chp = ch   # velocidad y turbulencia medidas en el punto y suavizadas a lo largo de la pared (pared.py)
+        r0 = 1.0 + dr0; u0 = wp.vec3(S[b][0], S[b][1], S[b][2]); m = wp.length(u0); chp = 0.0   # velocidad y turbulencia medidas en el punto y suavizadas a lo largo de la pared (pared.py)
         nw = nn
-        if m > 1e-9: gp = u0 * (wp.min(1.0 / p.lejos, t * t / (p.nu * (1.0 + ch * fv1(ch)) * m))); u0 = u0 - p.lejos * gp   # gp: cuanto cae la velocidad por celda; u0: velocidad con la que desliza la pared
+        if m > 1e-9 and p.ideal == 0:                             # G, de reparte.py: cuanto cae la velocidad por celda, viscosidad turbulenta y roce que entra como fuerza (el de una capa mas fina que la celda)
+            fw = -(R[b] * u0) * (r0 * wp.min(G[b][2] * Q[b, 0] / m, 0.3)); gp = u0 * G[b][0]; u0 = u0 - p.lejos * gp   # u0: velocidad con la que desliza la pared
     elif pared and p.ley > 0:                                     # ley de pared: el deslizamiento da justo el esfuerzo rho u_tau^2
         dr0 = float(0.0)
         for i in range(19): s = g[i, x, y, z]; dr0 += s; u0 += s * wp.vec3(float(cx[i]), float(cy[i]), float(cz[i]))
@@ -178,27 +198,29 @@ def paso(g: wp.array4d(dtype=wp.float32), h: wp.array4d(dtype=wp.float32), bid: 
     nu = p.nu + (p.amort if b == -5 else 0.0) + (p.nupared if pared and p.ley > 1 else 0.0); lejos = n[0] - 1 - x
     if lejos < p.esponja: e1 = 1.0 - float(lejos) / float(p.esponja); nu += 0.1 * e1 * e1
     if p.ley == 4:
-        c1 = chp
+        c1 = chp if p.ideal == 0 else 0.0
+        if pared and p.ideal == 0: nu += G[b][1]
         if c1 < 0.0: c1 = chi[x, y, z] * wp.max(1.0, p.lejos / wp.max(D[x, y, z], 0.05))   # bajo el punto de referencia, la turbulencia del punto (alli chi crece como la distancia)
         nu += p.nu * c1 * fv1(c1); uc[x, y, z] = u
     P = wp.sqrt(2.0 * (A[0] * A[0] + A[1] * A[1] + A[2] * A[2] + 2.0 * (A[3] * A[3] + A[4] * A[4] + A[5] * A[5])))
     t0 = 0.5 + 3.0 * nu; tau = 0.5 * (t0 + wp.sqrt(t0 * t0 + 18.0 * p.cs * p.cs * P / r)); tau = wp.max(tau, 0.5 + 3.0 * (nu + nut))
     if p.ley == 4 and p.hib > 0.0:
+        hb = p.hibf if b == -5 else p.hib
         gx = difiere(ua, bid, x, y, z, 1, 0, 0, p.lado, u); gy = difiere(ua, bid, x, y, z, 0, 1, 0, p.lado, u); gz = difiere(ua, bid, x, y, z, 0, 0, 1, p.lado, u)
-        A = (1.0 - p.hib) * A - (p.hib * 2.0 * r * tau / 3.0) * S6(gx[0], gy[1], gz[2], 0.5 * (gx[1] + gy[0]), 0.5 * (gx[2] + gz[0]), 0.5 * (gy[2] + gz[1]))
+        A = (1.0 - hb) * A - (hb * 2.0 * r * tau / 3.0) * S6(gx[0], gy[1], gz[2], 0.5 * (gx[1] + gy[0]), 0.5 * (gx[2] + gz[0]), 0.5 * (gy[2] + gz[1]))
     k1 = 1.0 - 1.0 / tau; A2 = k1 * A; B = tercero_eq(r, u) + tercero(u, A2); A3 = a0eq + A2
     for i in range(19): h[i, x, y, z] = hermite(i, dr, j + fw + fs, A3, B, u, u)
     if pared and fuerza == 1: F[b] = F[b] + fz - fw
     if media == 1: M[x, y, z] = M[x, y, z] + wp.vec4(u[0], u[1], u[2], dr / 3.0)
 
 @wp.kernel
-def turbia(lista: wp.array(dtype=wp.vec3i), N: wp.array(dtype=wp.vec4), roce: wp.array(dtype=wp.float32), nu: float, chi: wp.array3d(dtype=wp.float32)):
-    """turbulencia en las celdas de pared: solucion exacta del modelo, de la pared a la zona logaritmica"""
-    b = wp.tid(); e = lista[b]; chi[e[0], e[1], e[2]] = 0.41 * roce[b] * N[b][3] / nu
+def turbia(lista: wp.array(dtype=wp.vec3i), G: wp.array(dtype=wp.vec4), chi: wp.array3d(dtype=wp.float32)):
+    """turbulencia en las celdas de pared: la solucion exacta del modelo, de la pared a la zona logaritmica; cero donde la capa es laminar (reparte.py)"""
+    b = wp.tid(); e = lista[b]; chi[e[0], e[1], e[2]] = G[b][3]
 
 @wp.kernel
 def inicio(g: wp.array4d(dtype=wp.float32), p: Par):
-    i, x, y, z = wp.tid(); g[i, x, y, z] = eq(i, 0.0, viento(p))
+    i, x, y, z = wp.tid(); V = lejano(p, x, z); g[i, x, y, z] = eq(i, dr_lejano(p, V), V)
 
 @wp.kernel
 def dentro(m: wp.uint64, a: wp.vec3i, o: wp.vec3, dx: float, bid: wp.array3d(dtype=wp.int32)):
@@ -288,9 +310,9 @@ def viento_py(p): return wp.vec3(p.U * float(np.cos(p.ang)), 0.0, p.U * float(np
 
 class Tunel:
     """piezas: {nombre: (vertices en mm, caras)}. caja: (x0, x1, y0, y1, z0, z1) en mm. dx: celda en mm. re: Reynolds con la longitud ref (mm)."""
-    def __init__(s, piezas, caja, dx, ref, re, U=0.08, cs=0.1, suelo=True, lado="simetria", ley=3, esponja=40, ang=0.0, amort=0.0, dmin=0.0, rendija=1.0, nupared=0.0, lejos=1.6, mezcla=1.0, canto=0.5, popa=1, chi=3.0, hib=0.02, masa=1.0, suave=(3, 1.6)):
+    def __init__(s, piezas, caja, dx, ref, re, U=0.08, cs=0.1, suelo=True, lado="simetria", ley=3, esponja=40, ang=0.0, amort=0.0, dmin=0.0, rendija=1.0, nupared=0.0, lejos=1.6, mezcla=1.0, canto=0.5, popa=1, chi=3.0, hib=0.02, hibf=None, ideal=0, fina=0, ncrit=9.0, masa=1.0, suave=(3, 1.6)):
         s.dx, s.ref, s.nombres = dx, ref, list(piezas); n = [max(1, int(round((caja[2 * i + 1] - caja[2 * i]) / dx))) for i in range(3)]; s.n = n; s.o = np.array([caja[0], caja[2], caja[4]], float) + dx / 2
-        p = Par(); p.n = wp.vec3i(*n); p.U = U; p.nu = U * ref / dx / re; p.cs = cs; p.suelo = int(suelo); p.lado = int(lado == "periodico"); p.esponja = esponja; p.ley = int(ley); p.amort = amort; p.nupared = nupared; p.lejos = lejos; p.mezcla = mezcla; p.hib = hib; p.masa = masa; p.ang = float(np.radians(ang)); s.p = p; s.U = U; s.pasos = 0
+        p = Par(); p.n = wp.vec3i(*n); p.U = U; p.nu = U * ref / dx / re; p.cs = cs; p.suelo = int(suelo); p.lado = int(lado == "periodico"); p.esponja = esponja; p.ley = int(ley); p.amort = amort; p.nupared = nupared; p.lejos = lejos; p.mezcla = mezcla; p.hib = hib; p.hibf = hib if hibf is None else hibf; p.ideal = int(ideal); p.masa = masa; p.ang = float(np.radians(ang)); p.vk = 0.0; s.p = p; s.U = U; s.pasos = 0
         s.bid = wp.full(tuple(n), -1, dtype=wp.int32); V, T, s.dueno, k = [], [], [], 0; o = wp.vec3(*map(float, s.o))
         for j, (nom, (v, f)) in enumerate(piezas.items()):
             v = np.asarray(v, np.float32); f = np.asarray(f, np.int32); m = wp.Mesh(wp.array(v, dtype=wp.vec3), wp.array(f.ravel(), dtype=wp.int32), support_winding_number=True)
@@ -305,17 +327,24 @@ class Tunel:
         wp.launch(tapa, dim=tuple(n), inputs=[s.bid])
         s.quien = s.dueno[s.cara.numpy()[:nb]] if nb else np.zeros(0, int)
         s.g = wp.zeros((19, *n), dtype=wp.float32); s.h = wp.zeros((19, *n), dtype=wp.float32); s.M = wp.zeros((1, 1, 1), dtype=wp.vec4); s.nm = 0
-        s.turb = p.ley == 4; m1 = tuple(n) if s.turb else (1, 1, 1); s.chi = wp.full(m1, float(chi), dtype=wp.float32); s.chin = wp.full(m1, float(chi), dtype=wp.float32); s.uc = wp.full(m1, viento_py(p), dtype=wp.vec3); s.ucn = wp.full(m1, viento_py(p), dtype=wp.vec3); s.roce = wp.zeros(max(nb, 1), dtype=wp.float32); s.W = wp.zeros(max(nb, 1), dtype=wp.vec4); s.S = wp.zeros(max(nb, 1), dtype=wp.vec4); s.suave = suave; s.D = wp.zeros(m1, dtype=wp.float32)
+        s.turb = p.ley == 4; m1 = tuple(n) if s.turb else (1, 1, 1); s.chi = wp.full(m1, float(chi), dtype=wp.float32); s.chin = wp.full(m1, float(chi), dtype=wp.float32); s.uc = wp.full(m1, viento_py(p), dtype=wp.vec3); s.ucn = wp.full(m1, viento_py(p), dtype=wp.vec3); s.roce = wp.zeros(max(nb, 1), dtype=wp.float32); s.W = wp.zeros(max(nb, 1), dtype=wp.vec4); s.S = wp.zeros(max(nb, 1), dtype=wp.vec4); s.G = wp.zeros(max(nb, 1), dtype=wp.vec4); s.fina = int(fina); s.ncrit = float(ncrit); s.E, s.E2 = [wp.full(max(nb, 1), wp.vec4(0.02, 2.36, 0.0, 0.0), dtype=wp.vec4) for _ in (0, 1)]; s.suave = suave; s.D = wp.zeros(m1, dtype=wp.float32)
         if s.turb: wp.launch(distancia, dim=tuple(n), inputs=[m.id, o, float(dx), int(suelo), s.D])
         wp.launch(inicio, dim=(19, *n), inputs=[s.g, p]); wp.launch(inicio, dim=(19, *n), inputs=[s.h, p])
+    def torbellino(s, cl, cuerda, x, z, empieza=True):
+        """campo lejano de un perfil con esa sustentacion, con el centro en (x, z) mm. empieza: rehace el aire desde cero con el"""
+        p = s.p; p.vk = float(cl * cuerda / s.dx * s.U / (4 * np.pi)); p.vx = float((x - s.o[0]) / s.dx); p.vz = float((z - s.o[2]) / s.dx); p.vr = float(0.3 * cuerda / s.dx)
+        if empieza:
+            for g in (s.g, s.h): wp.launch(inicio, dim=(19, *s.n), inputs=[g, p])
     def uno(s, fuerza, media):
         """un paso, sin intercambiar g y h"""
         if s.turb and s.nb:
             wp.launch(lee_pared, dim=s.nb, inputs=[s.lista, s.N, s.uc, s.chi, s.bid, s.p.lejos, s.p.lado, s.W])
             wp.launch(suaviza_pared, dim=s.nb, inputs=[s.lista, s.N, s.Q, s.bid, s.W, s.p.lado, s.suave[0], s.suave[1], s.p.lejos, s.p.nu, s.S, s.roce])
-        wp.launch(paso, dim=tuple(s.n), inputs=[s.g, s.h, s.bid, s.Q, s.N, s.NL, s.R, s.F, s.M, s.chi, s.ucn, s.roce, s.S, s.D, s.uc, s.p, int(media), int(fuerza)]); s.uc, s.ucn = s.ucn, s.uc
+            if s.fina: wp.launch(avanza_capa, dim=s.nb, inputs=[s.lista, s.N, s.Q, s.bid, s.S, s.E, s.p.nu, s.p.lado, 1.5, 0.8, s.ncrit, s.E2]); s.E, s.E2 = s.E2, s.E
+            wp.launch(reparte, dim=s.nb, inputs=[s.S, s.N, s.E, s.roce, s.p.nu, s.p.lejos, s.fina, s.G])
+        wp.launch(paso, dim=tuple(s.n), inputs=[s.g, s.h, s.bid, s.Q, s.N, s.NL, s.R, s.F, s.M, s.chi, s.ucn, s.roce, s.S, s.D, s.uc, s.G, s.p, int(media), int(fuerza)]); s.uc, s.ucn = s.ucn, s.uc
         if s.turb: wp.launch(transporta, dim=tuple(s.n), inputs=[s.chi, s.chin, s.uc, s.bid, s.D, s.p.nu, s.p.lado, s.p.lejos]); s.chi, s.chin = s.chin, s.chi
-        if s.turb and s.nb: wp.launch(turbia, dim=s.nb, inputs=[s.lista, s.N, s.roce, s.p.nu, s.chi])
+        if s.turb and s.nb: wp.launch(turbia, dim=s.nb, inputs=[s.lista, s.G, s.chi])
     def avanza(s, k, fuerza=False, media=False):
         if media and s.nm == 0: s.M = wp.zeros(tuple(s.n), dtype=wp.vec4)
         for _ in range(k): s.uno(fuerza, media); s.g, s.h = s.h, s.g
