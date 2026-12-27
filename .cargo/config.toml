@@ -1,0 +1,3 @@
+# Absoluto a propósito: delegar.py prueba los encargos en una copia del proyecto y así no recompila las dependencias
+[build]
+target-dir = "C:/Users/USER/Documents/Proyectos/tunel-viento/target"
