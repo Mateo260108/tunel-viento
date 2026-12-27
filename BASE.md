@@ -6,7 +6,7 @@
 - **Una sola receta para todo:** `prototipo/receta.py`, de donde la leen todos los exámenes con `--ley 4`. Las leyes 3 y 0 quedan solo para comparar.
 - Qwen4 escribe el código y Claude lo guía (la ficha, «Cómo»). Qwen4 y el simulador, siempre con `herramientas/turno.py`.
 - **Referencias y límites fijados** en `banco/criterios.py`, explicados en `notas/criterios.md`. El 4412 se compara con el NACA TN 1945 a Re = 800 000 (0,01, 0,37, 0,74 y 1,01 a -4, 0, 4 y 8 grados), no con la recta de Abbott.
-- **Capa límite: ley 4** (`notas/capa-limite.md`; leerla antes de tocar la pared). Se depura con la placa plana, nunca con el 4412. Con nuestra pieza, que acaba en filo, NeuralFoil da 0,91 y 1,23 a 4 y 8 grados (0,80 y 1,13 todo turbulento): no se ajusta nada para acercarse al ensayo.
+- **Capa límite: ley 4** (`notas/capa-limite.md`; leerla antes de tocar la pared). Se depura con la placa plana y, cuando sube la presión, con la gota (`subida.py`); nunca con el 4412. Con nuestra pieza, que acaba en filo, NeuralFoil da 0,91 y 1,23 a 4 y 8 grados (0,80 y 1,13 todo turbulento): no se ajusta nada para acercarse al ensayo.
 - **4412, decisión de Mateo (27-12-2026, 20:03):** «Haz un checkpoint en el límite normal o aceptable, y luego sigue probando. Si ves que la cosa no mejora de ahí, ciérralo». Cómo se aplica:
   - *Nivel normal* = lo que da un simulador turbulento correcto (NeuralFoil todo turbulento): 0,00, 0,44, 0,87 y 1,24 a -4, 0, 4 y 8 grados, a ±0,05 en los dos primeros y ±5 % en los otros. Al llegar, commit y etiqueta local `checkpoint-4412`.
   - Después, dos intentos de verdad distintos de acercarse al ensayo (0,74 y 1,01), sin ajustar nada para que salga. Si no mejora, se cierra **este punto**: se publica suspendido frente al ±5 % de la ficha, con los dos números, y se pasa al siguiente.
@@ -36,11 +36,12 @@
 - `prototipo/examen.py esfera | 4412 | 0024 | filo | romo | gurney_1 | gurney_2 [ángulos] --celdas --niveles --desfases --banda --plano` · `suelo.py` · `cilindro.py` · `canto.py` (tandas del labio)
 - `prototipo/sa.py` modelo y ley de pared (`sa_tasas`, `u_mas`, `u_tau`) · `sa_transporte.py` un paso de chi · en `lbm.py`: `turbia` (chi en la pared), `curva`, `difiere` · en `anidado.py`: `hondura`, `junto` (bandas)
 - `prototipo/capa_perfil.py curvado|gota ángulo` de dónde sale la resistencia de un perfil (`--estado 1` la capa fina por tramos, `--guarda x.npz` el campo) · `cierres.py` ecuaciones de la capa fina (`paso_capa`) · `borde.py` velocidad fuera de la capa, por la presión · `fina.py` su avance por la pared (`avanza_capa`) · `reparte.py` cuánto desliza la pared · `cascada.py` pasar el aire de una malla a otra (`interpola`)
+- `prototipo/subida.py` examen con subida de presión (`--medida 0|1 --perfil 1`) · `capa_sa.py` capa límite resuelta fina, la referencia (`marcha`) · `ley_medida.py` ley de pared con el esfuerzo medido
 - `prototipo/pared.py` punto de referencia de la pared: `lee_pared` y `suaviza_pared`
 - `prototipo/placa.py` examen de la pared (`--dx --gira --niveles --perfil`) · `donde.py` primera celda que se descontrola en la placa · `estable.py` si una pared se amplifica sola (5 s, procesador) · `banco/capa.py` placa y espesores
 - `prototipo/desprende.py` capa límite por rebanadas con las presiones del túnel (Thwaites, Michel, Head) · `diagnostico.py`, `simetria.py`, `prueba_anidado.py` controles
-- `prototipo/cierre_neuralfoil.py` las ecuaciones de la capa sin túnel · `ley_presion.py` roce con subida de presión · `rival_neuralfoil.py` · `pieza.py` mide una pieza suelta (hoy hay que decirle `--ala`)
+- `prototipo/cierre_neuralfoil.py` las ecuaciones de la capa sin túnel · `rival_neuralfoil.py` · `pieza.py` mide una pieza suelta (hoy hay que decirle `--ala`)
 - `banco/` código nuevo del examen: `criterios.py` (casos y límites), `nota.py` (`nota`, `tabla`) · `encargos/` encargos a Qwen4 · `tests/` (en el procesador; `TUNEL_GPU=1` para la gráfica)
-- `rust/malla` (leer GLB y STL) y `rust/nota` (nota del examen), encargados a Qwen4; workspace en la raíz
+- `rust/malla` (leer GLB y STL), `rust/nota` (nota del examen) y `rust/arbol` (punto más cercano, rayo, dentro o fuera; ver `UPDATE.md`); workspace en la raíz
 - `resultados/` salidas del prototipo: `examen.txt`, `canto.txt`, `cilindro.txt`, `suelo.txt`, `finura.txt`, `openfoam-*.txt`
 - `notas/ideal.md` diagnóstico y fuentes · `notas/prototipo/` notas de cuando vivía en `blender-2-0`; sus rutas `tunel/…` son ahora `prototipo/…` y `resultados/…`. Lo aprendido, al final de `tunel.md`

@@ -1,1 +1,19 @@
 turno: esperando a que acabe Qwen4
+Warp 1.20.1 initialized:
+   CUDA Toolkit 13.4, Driver 13.5
+   Devices:
+     "cpu"      : "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel"
+     "cuda:0"   : "NVIDIA RTX A5000 Laptop GPU" (16 GiB, sm_86, mempool enabled)
+   Kernel cache:
+     \\?\C:\Users\USER\AppData\Local\NVIDIA\warp\Cache\1.20.1
+Module lbm 626c8fa load on device 'cuda:0' took 24.63 ms  (cached)
+Module anidado cf1831b load on device 'cuda:0' took 7.93 ms  (cached)
+Module pared afcea53 load on device 'cuda:0' took 5.91 ms  (cached)
+Module borde 4aae3c9 load on device 'cuda:0' took 5.14 ms  (cached)
+Module fina 0d1f064 load on device 'cuda:0' took 5.02 ms  (cached)
+Module reparte 23031f7 load on device 'cuda:0' took 3.60 ms  (cached)
+Module sa_transporte 9c49302 load on device 'cuda:0' took 4.74 ms  (cached)
+curvado -4 grados, 240 celdas: Cl=+0.0455 (referencia +0.0100, dif +0.0355) de +0.005 a +0.079  Cd=0.0075 de 0.0041 a 0.0089  transicion arriba 0.777 (de 0.771 a 0.783), abajo 0.093  mitades +0.005 +0.005 | 127 s
+curvado +0 grados, 240 celdas: Cl=+0.4972 (referencia +0.3700, dif +0.1272) de +0.468 a +0.518  Cd=0.0059 de 0.0042 a 0.0072  transicion arriba 0.569 (de 0.559 a 0.580), abajo 0.645  mitades +0.467 +0.468 | 126 s
+curvado +4 grados, 240 celdas: Cl=+0.9442 (referencia +0.7400, dif +0.2042, +27.6 %) de +0.895 a +0.983  Cd=0.0062 de 0.0044 a 0.0076  transicion arriba 0.398 (de 0.379 a 0.422), abajo 1.000  mitades +0.895 +0.895 | 127 s
+curvado +8 grados, 240 celdas: Cl=+1.3586 (referencia +1.0100, dif +0.3486, +34.5 %) de +1.328 a +1.378  Cd=0.0087 de 0.0047 a 0.0121  transicion arriba 0.250 (de 0.238 a 0.263), abajo 0.768  mitades +1.328 +1.328 | 127 s

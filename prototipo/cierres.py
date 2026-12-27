@@ -53,6 +53,7 @@ def crece_n(H0: float, re: float, theta: float) -> float:
     return 0.01 * wp.sqrt(s * s + 0.25) * 0.5 * (ml + l) / theta
 
 HSEP = wp.constant(4.3)   # se despega: H* tiene su minimo en 4,35 y ahi la ecuacion deja de tener solucion
+RE_BURBUJA = 400.0   # Reynolds del grosor de desplazamiento por debajo del cual una capa que se despega en laminar ya no se vuelve a pegar (Owen y Klanfer, 1953: burbuja corta por encima de 450, larga por debajo de 400). Con theta en el despegue y la velocidad del punto donde pasa a turbulenta
 
 @wp.func
 def lam_roce(H: float) -> float:
@@ -91,6 +92,7 @@ def paso_capa(e: wp.vec4, u0: float, u1: float, L: float, nu: float, ncrit: floa
     n = float(e[2])
 
     if e[3] < 0.5:
+        rota = int(0)
         Hn = float(HSEP)
         if H < HSEP - 0.01:
             Hn = lam_avanza(H, th * th, u0, u1, nu * L)
@@ -103,7 +105,8 @@ def paso_capa(e: wp.vec4, u0: float, u1: float, L: float, nu: float, ncrit: floa
             re = wp.max(u1 * th / nu, 1.0)
             H = wp.min(wp.max(H, HSEP) + 17.0 / re * L / th, 40.0)
             n = n + L * crece_n(H, re, th)
-        if n >= ncrit:
+            if HSEP * re < RE_BURBUJA: rota = int(1)
+        if n >= ncrit and rota == 0:
             return wp.vec4(th, wp.clamp(1.4 + 0.2 * (H - 2.6), 1.4, 2.2), n, 1.0)
         else:
             return wp.vec4(th, H, n, 0.0)

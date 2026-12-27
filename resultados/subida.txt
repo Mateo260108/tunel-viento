@@ -1,0 +1,20 @@
+     \\?\C:\Users\USER\AppData\Local\NVIDIA\warp\Cache\1.20.1
+gota a 0 grados, 240 celdas, medida 0, 32 s: Cl=+0.0012 Cd=0.0128
+  x/c, velocidad fuera | Cf x1000: tunel, referencia | theta x1000: tunel, referencia | H: tunel, referencia | desplazamiento x1000: tunel, referencia
+  0.4 1.263 | 4.42 3.37 D NO | 1.23 1.07 | 1.36 1.51 | 1.67 1.61 (+4 %) E si
+  0.5 1.207 | 4.05 3.31 D NO | 1.66 1.45 | 1.37 1.50 | 2.28 2.17 (+5 %) E si
+  0.6 1.155 | 3.75 2.72 D NO | 2.11 1.87 | 1.38 1.51 | 2.91 2.82 (+3 %) E si
+  0.7 1.094 | 3.45 2.44 D NO | 2.68 2.45 | 1.40 1.53 | 3.76 3.75 (+0 %) E si
+  0.8 1.032 | 3.15 1.89 D NO | 3.32 3.18 | 1.43 1.58 | 4.76 5.03 (-5 %) E si
+  0.9 0.946 | 2.66 1.42 D NO | 4.45 4.55 | 1.50 1.75 | 6.67 7.96 (-16 %) E NO
+  SUSPENDE 5 de 12
+     \\?\C:\Users\USER\AppData\Local\NVIDIA\warp\Cache\1.20.1
+gota a 0 grados, 240 celdas, medida 1, 55 s: Cl=+0.0011 Cd=0.0121
+  x/c, velocidad fuera | Cf x1000: tunel, referencia | theta x1000: tunel, referencia | H: tunel, referencia | desplazamiento x1000: tunel, referencia
+  0.4 1.263 | 4.31 3.37 D NO | 1.22 1.07 | 1.36 1.51 | 1.65 1.61 (+2 %) E si
+  0.5 1.208 | 3.87 3.30 D NO | 1.63 1.45 | 1.37 1.50 | 2.24 2.17 (+3 %) E si
+  0.6 1.155 | 3.54 2.72 D NO | 2.06 1.87 | 1.38 1.51 | 2.84 2.82 (+0 %) E si
+  0.7 1.094 | 3.26 2.43 D NO | 2.60 2.45 | 1.40 1.53 | 3.64 3.75 (-3 %) E si
+  0.8 1.032 | 2.97 1.89 D NO | 3.22 3.18 | 1.43 1.58 | 4.58 5.03 (-9 %) E si
+  0.9 0.946 | 2.51 1.41 D NO | 4.30 4.56 | 1.49 1.75 | 6.39 7.99 (-20 %) E NO
+  SUSPENDE 5 de 12

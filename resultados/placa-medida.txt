@@ -1,0 +1,20 @@
+     \\?\C:\Users\USER\AppData\Local\NVIDIA\warp\Cache\1.20.1
+placa 0 grados, celda 2 mm, 0.42 M celdas por paso grueso, 26 s | fuerza a lo largo y a traves (x1000): 7.239 0.000
+  x=300: Cf=3.335 frente a KS 3.585 (-7.0 %)  Re_th=2136 H=1.45 d99=4.2 celdas, y+ por celda 169, Ue=1.033, area 1.000
+  x=400: Cf=3.194 frente a KS 3.460 (-7.7 %)  Re_th=2520 H=1.43 d99=5.0 celdas, y+ por celda 165, Ue=1.030, area 1.000
+  x=500: Cf=3.115 frente a KS 3.368 (-7.5 %)  Re_th=2864 H=1.42 d99=5.7 celdas, y+ por celda 162, Ue=1.029, area 1.000
+  x=600: Cf=3.064 frente a KS 3.295 (-7.0 %)  Re_th=3181 H=1.40 d99=6.4 celdas, y+ por celda 161, Ue=1.028, area 1.000
+  x=700: Cf=3.031 frente a KS 3.235 (-6.3 %)  Re_th=3477 H=1.39 d99=7.2 celdas, y+ por celda 160, Ue=1.030, area 1.000
+  x=800: Cf=3.028 frente a KS 3.189 (-5.1 %)  Re_th=3728 H=1.38 d99=7.8 celdas, y+ por celda 161, Ue=1.037, area 1.000
+  de 300 a 850 mm, arriba: roce aplicado / ley = 1.118, ley 3.304; abajo: roce aplicado / ley = 1.118, ley 3.304
+  balance de 400 a 800: crece theta 0.574 mm, integral de Cf/2 0.616 mm (-7 %); contando que el aire de fuera acelera (0.043 mm), +0 %
+     \\?\C:\Users\USER\AppData\Local\NVIDIA\warp\Cache\1.20.1
+placa 15 grados, celda 2 mm, 0.43 M celdas por paso grueso, 31 s | fuerza a lo largo y a traves (x1000): 9.214 0.107
+  x=300: Cf=3.688 frente a KS 3.640 (+1.3 %)  Re_th=1989 H=1.39 d99=4.4 celdas, y+ por celda 176, Ue=1.025, area 0.982
+  x=400: Cf=3.414 frente a KS 3.486 (-2.1 %)  Re_th=2432 H=1.39 d99=5.4 celdas, y+ por celda 169, Ue=1.023, area 0.982
+  x=500: Cf=3.225 frente a KS 3.378 (-4.5 %)  Re_th=2824 H=1.39 d99=6.2 celdas, y+ por celda 164, Ue=1.022, area 1.031
+  x=600: Cf=3.087 frente a KS 3.294 (-6.3 %)  Re_th=3187 H=1.39 d99=7.0 celdas, y+ por celda 161, Ue=1.024, area 0.982
+  x=700: Cf=2.998 frente a KS 3.228 (-7.1 %)  Re_th=3515 H=1.39 d99=7.7 celdas, y+ por celda 159, Ue=1.027, area 0.982
+  x=800: Cf=2.951 frente a KS 3.177 (-7.1 %)  Re_th=3796 H=1.39 d99=8.3 celdas, y+ por celda 159, Ue=1.036, area 1.031
+  de 300 a 850 mm, arriba: roce aplicado / ley = 1.284, ley 3.348; abajo: roce aplicado / ley = 1.469, ley 3.424
+  balance de 400 a 800: crece theta 0.644 mm, integral de Cf/2 0.624 mm (+3 %); contando que el aire de fuera acelera (0.073 mm), +15 %

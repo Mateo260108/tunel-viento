@@ -74,3 +74,11 @@ def test_el_ruido_de_la_malla_no_despega_la_capa():
 def test_howarth():
     """u = 1 - x/8: el roce se anula (H = 3,83 en estos cierres) en 0,959 en la solucion exacta. Aqui sale 0,99: es el error propio de los cierres de XFOIL (Thwaites, 0,984)"""
     x = np.linspace(0, 1.3, 400); E = lleva(x * 300, 0.1 * (1 - x / 8), 1e-5, 1e9); assert x[np.argmax(E[:, 1] >= 3.83)] == pytest.approx(0.959, rel=0.05)
+
+
+def test_solo_se_vuelve_a_pegar_si_el_reynolds_llega():
+    """cilindro con la velocidad medida por Hiemenz: a Re = 22 000 (Reynolds del grosor, 367) se queda despegado; con la misma forma a 2 millones, la burbuja se pega"""
+    a = np.radians(np.arange(2.0, 110, 0.5)); R = 100.0; U = 0.1 * (1.814 * a - 0.271 * a ** 3 - 0.0471 * a ** 5); E = {}
+    for re in (2.2e4, 2e6): nu = 0.1 * 2 * R / re; E[re] = lleva(a * R, U, nu, e0=(np.sqrt(0.075 * nu * R / 0.18), 2.23, 0, 0))
+    b = E[2.2e4]; k = np.argmax(b[:, 1] > 4.28); assert 75 < np.degrees(a[k]) < 90 and (b[:, 3] == 0).all() and (np.diff(b[k:, 1]) >= 0).all() and b[-1, 1] > 10
+    b = E[2e6]; assert b[-1, 3] == 1 and b[-1, 1] < 2.8

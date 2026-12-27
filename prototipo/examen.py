@@ -27,7 +27,7 @@ def esfera():
 def tunel_perfil(P, dx, b, g, n=None):
     """tunel de un perfil de 120 mm de cuerda; devuelve tambien cuantos pasos finos hay en cada paso que se le pide"""
     R = RECETA if op("ley", 3) == 4 else {}; de = lambda q, d: op(q, R.get(q, d))
-    k = dict(U=op("U", 0.1), cs=de("cs", 0.1), suelo=False, lado="periodico", ley=op("ley", 3), hib=de("hib", 0.02), hibf=de("hibf", 0.02), ideal=op("ideal", 0), fina=de("fina", 0), ncrit=de("ncrit", 9.0), memo=de("memo", 40.0), liso=de("liso", 2.0), chi=de("chi", 3.0), masa=op("masa", 1.0), dmin=op("dmin", 0.1), nupared=op("nupared", 0.0), lejos=de("lejos", 1.6), mezcla=op("mezcla", 1.0), canto=op("canto", 0.5), popa=op("popa", 1), ang=g); y = (-80 - b / 2, -80 + b / 2); n = n or op("niveles", 3); mg = op("margen", 40); v = np.vstack([q[0] for q in P.values()]); lo, hi = v.min(0), v.max(0)
+    k = dict(U=op("U", 0.1), cs=de("cs", 0.1), suelo=False, lado="periodico", ley=op("ley", 3), hib=de("hib", 0.02), hibf=de("hibf", 0.02), ideal=op("ideal", 0), fina=de("fina", 0), ncrit=de("ncrit", 9.0), memo=de("memo", 40.0), liso=de("liso", 2.0), medida=de("medida", 0), chi=de("chi", 3.0), masa=op("masa", 1.0), dmin=op("dmin", 0.1), nupared=op("nupared", 0.0), lejos=de("lejos", 1.6), mezcla=op("mezcla", 1.0), canto=op("canto", 0.5), popa=op("popa", 1), ang=g); y = (-80 - b / 2, -80 + b / 2); n = n or op("niveles", 3); mg = op("margen", 40); v = np.vstack([q[0] for q in P.values()]); lo, hi = v.min(0), v.max(0)
     P = {k: (q[0] + np.array([op("dex", 0.0), 0, op("dez", 0.0)]) * dx, q[1]) for k, q in P.items()}   # desfase de la pieza respecto a la malla, en celdas
     if n == 1: return Tunel(P, (-600, 960, *y, -600, 600), dx, 120, op("re", 8e5), **k), 1
     from anidado import Anidado

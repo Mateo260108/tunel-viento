@@ -6,6 +6,7 @@ import numpy as np, warp as wp
 from sa import fv1, u_tau
 from sa_transporte import transporta
 from pared import lee_pared, suaviza_pared
+from ley_medida import ley_medida
 from fina import avanza_capa
 from borde import presion_pared, velocidad_borde
 from reparte import reparte
@@ -311,7 +312,7 @@ def viento_py(p): return wp.vec3(p.U * float(np.cos(p.ang)), 0.0, p.U * float(np
 
 class Tunel:
     """piezas: {nombre: (vertices en mm, caras)}. caja: (x0, x1, y0, y1, z0, z1) en mm. dx: celda en mm. re: Reynolds con la longitud ref (mm)."""
-    def __init__(s, piezas, caja, dx, ref, re, U=0.08, cs=0.1, suelo=True, lado="simetria", ley=3, esponja=40, ang=0.0, amort=0.0, dmin=0.0, rendija=1.0, nupared=0.0, lejos=1.6, mezcla=1.0, canto=0.5, popa=1, chi=3.0, hib=0.02, hibf=None, ideal=0, fina=0, ncrit=9.0, memo=40.0, liso=3.0, masa=1.0, suave=(3, 1.6)):
+    def __init__(s, piezas, caja, dx, ref, re, U=0.08, cs=0.1, suelo=True, lado="simetria", ley=3, esponja=40, ang=0.0, amort=0.0, dmin=0.0, rendija=1.0, nupared=0.0, lejos=1.6, mezcla=1.0, canto=0.5, popa=1, chi=3.0, hib=0.02, hibf=None, ideal=0, fina=0, ncrit=9.0, memo=40.0, liso=3.0, masa=1.0, suave=(3, 1.6), medida=0):
         s.dx, s.ref, s.nombres = dx, ref, list(piezas); n = [max(1, int(round((caja[2 * i + 1] - caja[2 * i]) / dx))) for i in range(3)]; s.n = n; s.o = np.array([caja[0], caja[2], caja[4]], float) + dx / 2
         p = Par(); p.n = wp.vec3i(*n); p.U = U; p.nu = U * ref / dx / re; p.cs = cs; p.suelo = int(suelo); p.lado = int(lado == "periodico"); p.esponja = esponja; p.ley = int(ley); p.amort = amort; p.nupared = nupared; p.lejos = lejos; p.mezcla = mezcla; p.hib = hib; p.hibf = hib if hibf is None else hibf; p.ideal = int(ideal); p.masa = masa; p.ang = float(np.radians(ang)); p.vk = 0.0; s.p = p; s.U = U; s.pasos = 0
         s.bid = wp.full(tuple(n), -1, dtype=wp.int32); V, T, s.dueno, k = [], [], [], 0; o = wp.vec3(*map(float, s.o))
@@ -328,7 +329,7 @@ class Tunel:
         wp.launch(tapa, dim=tuple(n), inputs=[s.bid])
         s.quien = s.dueno[s.cara.numpy()[:nb]] if nb else np.zeros(0, int)
         s.g = wp.zeros((19, *n), dtype=wp.float32); s.h = wp.zeros((19, *n), dtype=wp.float32); s.M = wp.zeros((1, 1, 1), dtype=wp.vec4); s.nm = 0
-        s.turb = p.ley == 4; m1 = tuple(n) if s.turb else (1, 1, 1); s.chi = wp.full(m1, float(chi), dtype=wp.float32); s.chin = wp.full(m1, float(chi), dtype=wp.float32); s.uc = wp.full(m1, viento_py(p), dtype=wp.vec3); s.ucn = wp.full(m1, viento_py(p), dtype=wp.vec3); s.roce = wp.zeros(max(nb, 1), dtype=wp.float32); s.W = wp.zeros(max(nb, 1), dtype=wp.vec4); s.S = wp.zeros(max(nb, 1), dtype=wp.vec4); s.G = wp.zeros(max(nb, 1), dtype=wp.vec4); s.fina = int(fina); s.ncrit = float(ncrit); s.memo = float(memo); s.liso = float(liso); s.P = wp.zeros(max(nb, 1), dtype=wp.float32); s.V = wp.zeros(max(nb, 1), dtype=wp.vec4); s.E, s.E2 = [wp.full(max(nb, 1), wp.vec4(0.02, 2.36, 0.0, 0.0), dtype=wp.vec4) for _ in (0, 1)]; s.suave = suave; s.D = wp.zeros(m1, dtype=wp.float32)
+        s.turb = p.ley == 4; m1 = tuple(n) if s.turb else (1, 1, 1); s.chi = wp.full(m1, float(chi), dtype=wp.float32); s.chin = wp.full(m1, float(chi), dtype=wp.float32); s.uc = wp.full(m1, viento_py(p), dtype=wp.vec3); s.ucn = wp.full(m1, viento_py(p), dtype=wp.vec3); s.roce = wp.zeros(max(nb, 1), dtype=wp.float32); s.W = wp.zeros(max(nb, 1), dtype=wp.vec4); s.S = wp.zeros(max(nb, 1), dtype=wp.vec4); s.G = wp.zeros(max(nb, 1), dtype=wp.vec4); s.fina = int(fina); s.ncrit = float(ncrit); s.memo = float(memo); s.liso = float(liso); s.P = wp.zeros(max(nb, 1), dtype=wp.float32); s.V = wp.zeros(max(nb, 1), dtype=wp.vec4); s.E, s.E2 = [wp.full(max(nb, 1), wp.vec4(0.02, 2.36, 0.0, 0.0), dtype=wp.vec4) for _ in (0, 1)]; s.suave = suave; s.medida = int(medida); s.W2, s.S2 = [wp.zeros(max(nb, 1), dtype=wp.vec4) for _ in (0, 1)]; s.r2 = wp.zeros(max(nb, 1), dtype=wp.float32); s.D = wp.zeros(m1, dtype=wp.float32)
         if s.turb: wp.launch(distancia, dim=tuple(n), inputs=[m.id, o, float(dx), int(suelo), s.D])
         wp.launch(inicio, dim=(19, *n), inputs=[s.g, p]); wp.launch(inicio, dim=(19, *n), inputs=[s.h, p])
     def torbellino(s, cl, cuerda, x, z, empieza=True):
@@ -341,6 +342,10 @@ class Tunel:
         if s.turb and s.nb:
             wp.launch(lee_pared, dim=s.nb, inputs=[s.lista, s.N, s.uc, s.chi, s.bid, s.p.lejos, s.p.lado, s.W])
             wp.launch(suaviza_pared, dim=s.nb, inputs=[s.lista, s.N, s.Q, s.bid, s.W, s.p.lado, s.suave[0], s.suave[1], s.p.lejos, s.p.nu, s.S, s.roce])
+            if s.medida:                                         # el esfuerzo medido una celda mas alla corrige el roce: con subida de presion no es el de la pared (ley_medida.py)
+                wp.launch(lee_pared, dim=s.nb, inputs=[s.lista, s.N, s.uc, s.chi, s.bid, s.p.lejos + 1.0, s.p.lado, s.W2])
+                wp.launch(suaviza_pared, dim=s.nb, inputs=[s.lista, s.N, s.Q, s.bid, s.W2, s.p.lado, s.suave[0], s.suave[1], s.p.lejos + 1.0, s.p.nu, s.S2, s.r2])
+                wp.launch(ley_medida, dim=s.nb, inputs=[s.S, s.S2, s.p.lejos, s.p.nu, s.roce])
             if s.fina:                                           # memo: celdas que recorre el viento mientras se promedia la presion; liso: suavizado a lo largo de la pared, en celdas
                 wp.launch(presion_pared, dim=s.nb, inputs=[s.lista, s.N, s.bid, s.g, s.p.lejos, s.p.lado, min(1.0, s.U / max(s.memo, 1e-6)), s.P])
                 wp.launch(velocidad_borde, dim=s.nb, inputs=[s.lista, s.N, s.Q, s.bid, s.P, s.S, s.U, s.p.lado, int(np.ceil(2 * s.liso)), s.liso, s.V])

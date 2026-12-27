@@ -110,20 +110,30 @@ En los bordes periódicos, la pared usaba el rebote simple en vez del exacto. Co
 ## Lo siguiente que falla: sobra sustentación, y crece con el ángulo
 Con los cierres de 1987 y cuatro posiciones (`resultados/4412-cierres87-240.txt`): 0,034, 0,489, 0,947 y 1,349 a -4, 0, 4 y 8 grados; NeuralFoil, con la misma pieza y transición libre, 0,047, 0,452, 0,908 y 1,227. En aire ideal al túnel le **falta** un 5 %, así que el roce quita bastante menos de lo que debe.
 Pista: cerca del borde de salida el grosor es correcto, pero el perfil es demasiado lleno (H de 1,5-1,6 donde NeuralFoil da 1,8-2,1): la capa turbulenta de la malla no nota la subida de presión. Mirar ahí antes que en el morro: ley de pared de equilibrio con subida de presión, tamaño de celda en el borde de salida, y Spalart-Allmaras suelto contra un caso conocido con subida de presión.
-### Causa probable: la ley de pared no cuenta la subida de presión
-Supone que el esfuerzo es el mismo en la pared y en el punto de referencia. Con presión que sube es `tau(y) = tau_pared + y dp/dx`, y a 1,6 celdas (240 por cuerda) la diferencia es enorme. Cuentas de `prototipo/ley_presion.py` (perfil de potencia y viscosidad turbulenta con el esfuerzo local), sin simular:
-| x/c, cara de arriba a 4 grados | 0,3 | 0,6 | 0,8 | 0,9 | 0,95 |
-|---|---|---|---|---|---|
-| Cf x1000 con la ley de hoy | 4,72 | 3,65 | 3,11 | 2,65 | 2,18 |
-| Cf x1000 con la subida de presión | 4,38 | 3,03 | 2,25 | 1,40 | 0,39 |
-| Esfuerzo en la referencia / en la pared | 1,7 | 3,0 | 4,9 | 10,6 | 54 |
+**Con los cierres de XFOIL y la ley de siempre** (`resultados/4412-receta-240.txt`, cuatro posiciones): 0,046, 0,497, 0,944 y 1,359; resistencia 0,0075, 0,0059, 0,0062 y 0,0087 (un 10-30 % por debajo de NeuralFoil); salto arriba en 0,78, 0,57, 0,40 y 0,25.
+A 4 grados es casi lo mismo que su propio aire ideal (0,948): la capa apenas quita sustentación. Con paneles y el grosor de NeuralFoil, lo que quita la capa sale casi todo de x/c > 0,5, y la mitad larga del último 5 % de la cuerda (12 celdas): ahí es donde hay que acertar.
+### Causa: la ley de pared supone que el esfuerzo es el mismo en la pared y en el punto de referencia
+Comprobado sin túnel, contra la capa resuelta fina (`prototipo/capa_sa.py`) con la presión de NeuralFoil en el 4412. Cf/2 x1000 que da cada ley **con la velocidad exacta** en su punto (240 celdas por cuerda; entre paréntesis, 480):
+| Cara de arriba, x/c | 0,4 | 0,6 | 0,8 | 0,9 |
+|---|---|---|---|---|
+| 4 grados, exacto | 3,14 | 2,21 | 1,16 | 0,41 |
+| ... ley de siempre | 4,30 (3,77) | 2,88 (2,52) | 1,65 (1,41) | 0,91 (0,71) |
+| ... **ley con lo medido** | 3,86 (3,27) | 2,50 (2,19) | 1,32 (1,19) | 0,60 (0,51) |
+| 8 grados, exacto | 2,97 | 1,76 | 0,47 | 0,00 |
+| ... ley de siempre | 4,16 (3,55) | 2,42 (2,07) | 0,95 (0,75) | 0,20 (0,10) |
+| ... **ley con lo medido** | 3,71 (3,04) | 1,98 (1,75) | 0,61 (0,53) | 0 (0) |
 
-Con roce de más, el aire de abajo se frena menos, la capa no engorda por dentro y sobra sustentación. La placa plana no lo ve: allí la presión casi no cambia.
-**Arreglo que probar:** ley de pared con el término de presión, resolviendo en cada celda de pared el perfil hasta la referencia con Spalart-Allmaras (Berger y Aftosmis, «An ODE-based wall model for turbulent flow simulations»). El gradiente sale de `borde.py`, que ya tiene la presión media. Antes de medir el 4412, examinarla en un caso con subida de presión y resultado conocido, y volver a pasar la placa.
+- **Lo que se pensaba hacer no valía.** Sumar solo la subida de presión (`tau_pared + y dp/dx`) se pasa: el esfuerzo real sube entre un 10 y un 50 % de eso, porque el aire de cerca de la pared también se frena. Avanzando con ella, la capa salía más llena (H de 1,52 donde debe haber 1,83), no menos.
+- **Ley con lo medido** (`ley_medida.py`, opción `medida` 1): el esfuerzo se mide en la malla entre 1,6 y 2,6 celdas (turbulencia por gradiente) y se une en recta con el de la pared; la turbulencia, en recta de `0,41 y raíz(tau)` a la medida en el punto. No usa gradientes de presión ni ningún número ajustado.
+- Avanzando con celdas de 1/240 desde x/c = 0,5, el grosor de desplazamiento a 0,9 queda un 6 % por encima del exacto en vez de un 17 %.
+- En las cuentas, la destrucción de Spalart-Allmaras se linealiza con 2D: con D a secas la iteración oscila y el roce sale un 2-5 % mal.
+
 ## El cilindro no se despega (27-12-2026)
 Con la receta de las alas, a Re = 22 000 y 10 celdas de diámetro: resistencia 0,37 y 0,24 en dos posiciones, 0,31 de media (ensayo, 1,2). Sin ley de pared daba 1,19, pero esa receta no sirve para las alas.
 Por qué, con cuentas: la capa se despega en laminar, como debe, con theta de unas 0,03 celdas y Re_theta de unos 66. Con H = 6 las ondas llegan a n = 9 en unas 6 celdas (0,6 diámetros), pasa a turbulenta y `paso_capa` le da H = 1,4-2,2, es decir, la pega otra vez. En la realidad, a esas alturas el aire ya está lejos de la pared.
 **Arreglo que probar:** una burbuja solo se vuelve a pegar si Re_delta* en el despegue pasa de unos 400-500 (Owen y Klanfer, 1953; comprobar la fuente antes de usarlo). Aquí es de unos 260; en el 4412, Re_theta es de unos 600 y Re_delta* pasa de 2000. Es el mismo criterio para todas las piezas, sin mirar la forma.
+**Hecho (el resultado, al final de esta nota):** `RE_BURBUJA` = 400 en `cierres.py`. Fuente: Owen y Klanfer (1953), burbuja corta por encima de 450 y larga por debajo de 400, según la tesis de Cranfield que lo ensayó (`aerade.cranfield.ac.uk/handle/1826.2/3691`; vista en el buscador, no leída entera).
+En el cilindro a Re = 22 000 da 367 con la velocidad de Hiemenz. **Límite conocido:** a Re = 100 000 daría 783 y se pegaría, cuando el ensayo aún se despega (la caída de la resistencia es hacia 300 000); el criterio de Gaster, que mira también la presión, sería el paso siguiente.
 ## Ley de pared con lo medido: criterio (fijado antes de medir en el túnel)
 **Referencia nueva: la capa resuelta fina** (`prototipo/capa_sa.py`): Spalart-Allmaras en 2D, celdas hasta la pared, avanzando desde un punto con la presión dada. Placa: Cf un 4-9 % por debajo de Kármán-Schoenherr.
 Con la presión de NeuralFoil en el 4412 a 4 grados da su mismo grosor (0,6 a 0,95 de la cuerda: ±1 %) y su misma H (±0,1).
@@ -132,3 +142,20 @@ En x/c = 0,4, 0,5, 0,6, 0,7, 0,8 y 0,9, mientras la referencia siga pegada:
 - **D.** Cf a ±15 % o a ±0,0003, lo que sea mayor.
 - **E.** Grosor de desplazamiento (theta por H) a ±10 %.
 Además, la placa sigue aprobando A, B y C. El 4412 no se usa para decidir si la ley vale.
+### Resultado en el túnel (27-12-2026): la ley con lo medido no basta, suspende
+Gota a 0 grados, `resultados/subida.txt`. Cf x1000 y grosor de desplazamiento frente a la referencia:
+| x/c | 0,4 | 0,5 | 0,6 | 0,7 | 0,8 | 0,9 | Aprueba |
+|---|---|---|---|---|---|---|---|
+| Cf de la referencia | 3,37 | 3,31 | 2,72 | 2,44 | 1,89 | 1,42 | |
+| Cf, ley de siempre | 4,42 | 4,05 | 3,75 | 3,45 | 3,15 | 2,66 | D, 0 de 6 |
+| Cf, ley con lo medido | 4,31 | 3,87 | 3,54 | 3,26 | 2,97 | 2,51 | D, 0 de 6 |
+| Desplazamiento, ley de siempre | +4 % | +5 % | +3 % | 0 | -5 % | -16 % | E, 5 de 6 |
+| Desplazamiento, ley con lo medido | +2 % | +3 % | 0 | -3 % | -9 % | -20 % | E, 5 de 6 |
+
+- La placa sigue aprobando A, B y C con `--medida 1` (`resultados/placa-medida.txt`): -7,0 y -5,1 % a 0 grados, -6,3 y -7,1 % a 15; balance -7 y +3 %.
+- **La gota reproduce el fallo del 4412** (H de 1,49 donde debe haber 1,75 en 0,9), así que sirve para depurarlo.
+- Lectura: el roce que dice la ley baja mucho menos que en las cuentas, donde a 0,8 pasaba de +30 a +7 %. Luego la velocidad que llega al punto de referencia ya es demasiado alta: hay una segunda causa en la malla, sin identificar.
+- Indicio, con cuentas a mano: con ese Cf el grosor debería crecer más de lo que crece entre 0,4 y 0,8. O el aire recibe menos roce del que dice la ley, o gana impulso por otro lado. En la placa a 15 grados pasa lo contrario: recibe 1,28 y 1,47 veces la ley.
+- **Lo siguiente:** comparar los perfiles de velocidad y turbulencia con la referencia, a 0,6 y 0,8 (`subida.py --medida 1 --perfil 1`; la opción está escrita y **no se ha llegado a ejecutar**).
+### Cilindro con `RE_BURBUJA` (27-12-2026): no cambia nada
+Una posición: 0,370; antes, 0,373 en la misma (`resultados/cilindro-burbuja.txt`). Causa sin comprobar. Sospecha: arranca pegado al cilindro, y con la velocidad del aire ideal el Reynolds al despegarse es 483, por encima de 400. Mirarlo con la capa celda a celda antes de tocar el umbral, que sale de la fuente y no se ajusta.

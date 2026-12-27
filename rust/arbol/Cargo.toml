@@ -1,0 +1,8 @@
+[package]
+name = "arbol"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "Preguntas a una superficie de triángulos: punto más cercano, rayo y dentro o fuera"
+
+[dependencies]

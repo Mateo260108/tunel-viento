@@ -1,22 +1,20 @@
-# Iteración 5 · La transición ya no salta por el ruido de la malla
+# Iteración 6 · La ley de pared nueva acierta en las cuentas, pero suspende en el túnel
+Cerrada a petición de Mateo (27-12-2026, 21:35), a mitad del punto 1 de «Siguiente».
 **Hecho:**
-- **Encontrados y arreglados cinco fallos de la capa fina** (`notas/capa-limite.md`): leía la velocidad de cada instante, dentro de la capa y a distancias distintas; las ecuaciones obedecían al ruido; y la pared frenaba el aire de más. Ahora lee la presión media a distancia fija (`prototipo/borde.py`) y resuelve las dos ecuaciones de XFOIL 6.9 (`cierres.py`).
-- **Las ecuaciones, solas, ya aciertan:** con la velocidad de NeuralFoil saltan a menos de 0,05 de la cuerda de donde salta él, en las dos caras y a 0, 4 y 8 grados (`prototipo/cierre_neuralfoil.py`, segundos).
-- **Una sola receta**, en `prototipo/receta.py`: la leen `examen.py`, `placa.py`, `capa_perfil.py` y `cilindro.py` con `--ley 4`.
-- Placa plana con la capa fina: A, B y C aprueban (medida antes de las ecuaciones nuevas, que no usa: es toda turbulenta). Los tests de la capa laminar usan ahora soluciones exactas; el de Howarth, con margen del 5 %, porque los cierres de XFOIL se van un 3 %.
-- Dos encargos en Rust, con sus tests: `encargos/malla.md` (leer GLB y STL) y `encargos/nota_rust.md` (la nota del examen).
-- **4412 a 0 grados con las ecuaciones nuevas, una posición:** salto en 0,60 (NeuralFoil, 0,65), sustentación 0,463 y resistencia 0,0070 (NeuralFoil, 0,452 y 0,0067; antes, 0,0099). Esfera: 1,116, aprueba igual que antes.
-- **4412, cuatro posiciones, con los cierres anteriores** (`resultados/4412-cierres87-240.txt`): sustentación 0,034, 0,489, 0,947 y 1,349; resistencia 0,0083, 0,0099, 0,0087 y 0,0135. La sustentación solo aprueba a -4 grados; la resistencia aprueba a 4 y 8 y suspende a 0 (+24 %).
+- **Capa límite resuelta fina** (`prototipo/capa_sa.py`): referencia propia, en segundos y sin gráfica. Con la presión de NeuralFoil en el 4412 a 4 grados da su mismo grosor (±1 % de 0,6 a 0,95 de la cuerda).
+- **Examen con subida de presión** (`prototipo/subida.py`, D y E, criterio en su propio commit): la gota NACA 0024. Reproduce el fallo del 4412, así que ya se puede depurar sin tocar el 4412.
+- **Ley de pared con el esfuerzo medido** (`ley_medida.py`, opción `medida` 1). En las cuentas quita la mayor parte del error; sumar solo la subida de presión, que era lo previsto, lo empeoraba. En el túnel **suspende D y E**: baja el roce solo un 3-6 %. La placa sigue aprobando. La receta sigue con la ley de siempre.
+- **4412 con la receta de hoy**, cuatro posiciones: sustentación 0,046, 0,497, 0,944 y 1,359 a -4, 0, 4 y 8 grados; resistencia 0,0075, 0,0059, 0,0062 y 0,0087. Frente al ensayo solo aprueba la sustentación a -4.
+- Rust: `rust/malla` y `rust/nota`, de Qwen4, con sus tests en verde; corregido un desborde con archivos rotos.
+- Los tests del prototipo pasan (104).
 **Pendiente o con fallos:**
-- **Sobra sustentación, y más cuanto más ángulo** (+10 % sobre NeuralFoil a 8 grados). Causa probable, con cuentas: la ley de pared no cuenta la subida de presión y cerca del borde de salida da de 2 a 5 veces más roce del debido (final de `notas/capa-limite.md`).
-- **El cilindro suspende: 0,31 de 1,2** (`resultados/cilindro-receta.txt`). Se despega en laminar, pero el modelo lo vuelve a pegar como si fuera la burbuja de un ala. Idea: criterio de Owen y Klanfer (final de `notas/capa-limite.md`).
-- Lanzado con las ecuaciones nuevas y sin leer aún: `resultados/4412-receta-240.txt` y `.tmp/qwen.txt` (los dos encargos). Si faltan o están vacíos, repetirlos.
-- `test_malla.py` y `test_nota_rust.py` fallan hasta que Qwen4 entregue su código. Los demás pasan.
+- Segunda causa del exceso de roce, sin identificar: la velocidad que llega al punto de referencia ya es demasiado alta (final de `notas/capa-limite.md`).
+- **Cilindro: 0,370 de 1,2.** El criterio de Owen y Klanfer (`RE_BURBUJA`) no ha cambiado nada; causa sin comprobar.
+- `rust/arbol` (geometría de la malla en Rust) sin entregar: Qwen4 llevaba 8 minutos cuando se paró para cerrar. Encargo y tests listos y comprobados con una versión de fuerza bruta (menos el de velocidad). Para repetirlo, añadir `"rust/arbol"` a `members` en `Cargo.toml` y lanzar `python herramientas/turno.py qwen encargos/arbol.md`. Hasta entonces, `test_arbol.py` falla.
 **Siguiente:**
-1. Leer esas medidas. Órdenes: `python herramientas/turno.py sim python prototipo/examen.py 4412 -4 0 4 8 --ley 4 --plano 1 --banda 20 --niveles 6 --celdas 240 --desfases 4` (8 minutos, de fondo).
-2. Ley de pared con subida de presión (`prototipo/sa.py`, `pared.py`, `reparte.py`; cálculo de partida, `ley_presion.py`). Fijar antes, en un commit, un caso con subida de presión y resultado conocido.
-   Luego, el despegue sin vuelta del cilindro (`cierres.py`, `paso_capa`).
-3. Placa plana, 4412 completo, máximo, cilindro, esfera, gota y efecto suelo (`suelo.py --ley 4`), todo con `receta.py`.
+1. `python herramientas/turno.py sim python prototipo/subida.py --medida 1 --perfil 1`: velocidad y turbulencia a cada altura frente a la referencia. La opción está escrita y sin estrenar: quedó en la cola y no llegó a empezar.
+2. Con eso, arreglar la segunda causa y repetir `subida.py` y `placa.py --medida 1` (`--gira 0` y `15`). Solo si aprueban las dos, `medida=1` en `receta.py`.
+3. Cilindro: mirar la capa celda a celda antes de tocar nada. Después, 4412 completo, máximo, esfera, gota y efecto suelo.
 **Preguntas para el usuario:**
 - Tu checkpoint del 4412 (`BASE.md`) usa 0,87 y 1,24 a 4 y 8 grados, que son de un perfil con el canto de salida abierto y todo turbulento. Con nuestra pieza, que acaba en filo, y la transición donde toca, un simulador correcto da 0,05, 0,45, 0,91 y 1,23.
   Mientras no digas otra cosa, pongo la etiqueta solo si cumple estos, y publico los dos.

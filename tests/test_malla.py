@@ -51,3 +51,5 @@ def test_pieza_abierta_y_archivos_rotos(tmp_path):
     t = CUBO[CARAS[:-1]]; f = tmp_path / "abierta.stl"; f.write_bytes(b"\0" * 80 + struct.pack("<I", 11) + b"".join(np.r_[[0, 0, 0], q.ravel()].astype("<f4").tobytes() + b"\0\0" for q in t)); assert lee(f)[0][4] == 3
     for nombre, b in (("a.glb", b"glTF"), ("b.glb", b"nada que ver con un glb" * 4), ("c.stl", b""), ("d.stl", b"\0" * 80 + struct.pack("<I", 1000) + b"\0" * 50)): f = tmp_path / nombre; f.write_bytes(b); assert lee(f) is None
     f = glb(tmp_path / "e.glb", [dict(mesh=0)], [0]); f.write_bytes(f.read_bytes()[:-60]); assert lee(f) is None
+    f = glb(tmp_path / "f.glb", [dict(mesh=0)], [0]); b = f.read_bytes(); n = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + n]); j["accessors"][0]["count"] = 2 ** 62; q = json.dumps(j).encode(); q += b" " * (-len(q) % 4)
+    f.write_bytes(b[:8] + struct.pack("<I", len(b) - n + len(q)) + struct.pack("<I", len(q)) + b[16:20] + q + b[20 + n:]); assert lee(f) is None      # una cuenta que desborda
