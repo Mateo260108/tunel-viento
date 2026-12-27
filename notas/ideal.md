@@ -46,5 +46,4 @@ NeuralFoil 0.4.6 (`xxxlarge`), NACA 4412, Re = 800 000, transición libre:
 | 8 | 0,164 | 1,0 | 0,0130 | 1,295 |
 
 ## Punto débil de las referencias
-La sustentación del 4412 se compara con la recta de Abbott y von Doenhoff, 0,105 · (ángulo + 3,9), de ensayos a Reynolds más altos que 800 000. Con un límite del 5 % eso ya pesa. Antes de ajustar nada, buscar un ensayo a
-Reynolds parecido y, si lo hay, fijarlo como referencia en un commit previo. Pista de memoria, sin comprobar: Loftin y Smith, NACA TN 1945, perfiles entre 0,7 y 9 millones.
+Resuelto el 27-12-2026: el 4412 se compara con el NACA TN 1945, que lo ensaya a Re = 0,7 y 1,0 millones. Está en `notas/criterios.md`.

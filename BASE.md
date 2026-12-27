@@ -5,6 +5,8 @@
 - La receta se arregla primero en `prototipo/` (Python y Warp) y, cuando apruebe, se pasa a Rust con wgpu. Nada de traducir una receta que suspende.
 - **Una sola receta para todo.** Hoy hay dos: ley de pared 3 para alas y ninguna para cuerpos gruesos. Es el síntoma del problema 1.
 - Qwen4 escribe el código y Claude lo guía (la ficha, «Cómo»). Qwen4 y el simulador, siempre con `herramientas/turno.py`.
+- **Referencias y límites fijados** en `banco/criterios.py`, explicados en `notas/criterios.md`. El 4412 se compara con el NACA TN 1945 a Re = 800 000 (0,01, 0,37, 0,74 y 1,01 a -4, 0, 4 y 8 grados), no con la recta de Abbott,
+  que es de Reynolds más altos: con él, el prototipo falla por un 27 y un 37 % a 4 y 8 grados. `examen.py` aún imprime la recta de Abbott.
 - Reservado: NACA 0012 a Re = 6 millones y 10 grados. No se mide ni se mira hasta la prueba final.
 - Licencias: de fieldcraft se puede coger código citándolo; de FluidX3D y Fluidcraft, nada.
 ## Plan
@@ -27,6 +29,6 @@
 - `prototipo/examen.py esfera | 4412 | 0024 | filo | romo | gurney_1 | gurney_2 [ángulos] --celdas --niveles --desfases` · `suelo.py` · `cilindro.py` · `canto.py` (tandas del labio)
 - `prototipo/desprende.py` capa límite por rebanadas con las presiones del túnel (Thwaites, Michel, Head) · `diagnostico.py`, `simetria.py`, `prueba_anidado.py` controles
 - `prototipo/rival_neuralfoil.py` · `pieza.py` mide una pieza suelta (hoy hay que decirle `--ala`)
-- `banco/` código nuevo del examen · `encargos/` encargos a Qwen4 · `tests/` (en el procesador; `TUNEL_GPU=1` para la gráfica)
+- `banco/` código nuevo del examen: `criterios.py` (casos y límites), `nota.py` (`nota`, `tabla`) · `encargos/` encargos a Qwen4 · `tests/` (en el procesador; `TUNEL_GPU=1` para la gráfica)
 - `resultados/` salidas del prototipo: `examen.txt`, `canto.txt`, `cilindro.txt`, `suelo.txt`, `finura.txt` (con dos casos de 240 celdas pendientes), `openfoam-*.txt`
 - `notas/ideal.md` diagnóstico y fuentes · `notas/prototipo/` notas de cuando vivía en `blender-2-0`; sus rutas `tunel/…` son ahora `prototipo/…` y `resultados/…`. Lo aprendido, al final de `tunel.md`: leerlo antes de tocar la pared
