@@ -18,5 +18,5 @@
 2. Arreglarla (suavizar el cambio de velocidad, medir lambda en un tramo más largo) y comparar con 0,65, 0,47 y 0,19 a 0, 4 y 8 grados.
 3. Placa plana con la receta nueva; luego 4412 a todos los ángulos con cuatro posiciones, el máximo, el cilindro a Re 22 000 y la esfera, todo con lo mismo.
 **Preguntas para el usuario:**
-- La sustentación del 4412 a 4 y 8 grados (0,74 y 1,01 del ensayo, ±5 %) parece inalcanzable para un modelo correcto, aunque por menos de lo que dije: con nuestra pieza, NeuralFoil turbulento y OpenFOAM se quedan a un +8-11 y un +12-14 %, no a +17 y +23.
-  No ajusto nada para acercarme. Si prefieres otra referencia para esos dos ángulos, dilo.
+- Tu checkpoint del 4412 (`BASE.md`) usa 0,87 y 1,24 a 4 y 8 grados, que son de un perfil con el canto de salida abierto. Con nuestra pieza, que acaba en filo, el nivel normal es 0,80 y 1,13, más exigente: hoy medimos 0,877 a 4 grados, que pasaría el primero y no el segundo.
+  Mientras no digas otra cosa, solo pongo la etiqueta si cumple el exigente, y publico los dos.
