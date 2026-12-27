@@ -33,6 +33,8 @@ Se ajusta y se depura aquí, **no con el 4412**. Placa de 1000 mm y Re = 2 millo
 | 0 | 1 mm | -1,9 y -0,9 % ✔ | -5 % ✔ | +4 % | 9,41 |
 | 15 | 1 mm | -4,3 y -2,7 % ✔ | -5 % ✔ | +5 % | 9,65 |
 
+**Con la receta nueva** (`receta.py`: capa fina, `amort` 0, `hibf` 0,3; `ncrit` 0 porque la referencia es turbulenta), celda de 2 mm: a 0 grados, -1,4 y -0,5 %, balance -4 %; a 15, -0,5 y -1,7 %, balance +4 % (+15 % con el término de presión). A, B y C siguen aprobando.
+
 C: girar cambia el roce un 2,4 % como mucho (límite 10). El criterio B no cuenta que el aire de fuera acelera (de 1,025 a 1,034 entre 400 y 800 mm); con ese término sale la última columna del balance. El límite se aplica al criterio como se escribió.
 ### Por qué fallaba B con la malla girada (-27 %): la pared se tragaba aire
 Balance exacto de lo que cruza cada enlace en un trozo de placa (400 a 800 mm, 2 mm, 15 grados), en unidades del roce de la ley: el aire pierde 1,44 y la pieza recibe 1,44, así que la suma de fuerzas estaba bien. Pero la pared tragaba 0,77 de masa,
@@ -70,9 +72,31 @@ Medido con `capa_perfil.py` a 4 grados: 0,020, y no baja al afinar (120, 240 y 4
 - Probado y descartado: sacar la velocidad de deslizamiento de la presión de la pared con Bernoulli. En aire ideal, la resistencia pasa de 0,003 a 0,023.
 ### Capa fina: diseño
 Donde la capa límite cabe dentro de la celda, la malla no puede llevarla. La llevan las ecuaciones integrales (las de XFOIL) sobre las celdas de pared: cada celda lee a las de aguas arriba y avanza theta, H, el crecimiento de las ondas n y si es turbulenta.
-- `cierres.py`: laminar con Thwaites, transición con e^n (Drela y Giles, n = 9), burbuja laminar que se separa con la ley 17/Re_theta, turbulenta con Head. `fina.py`: el avance de celda en celda. `reparte.py`: cuánto desliza la pared.
-- Mientras la capa es más fina que el punto de referencia, la pared desliza a la velocidad que deja el mismo hueco (desplazamiento) y el roce entra como fuerza. Entre 0,8 y 1,2 veces ese punto se pasa poco a poco a la ley 4.
+- `borde.py`: la velocidad de fuera de la capa. `cierres.py`: laminar con la ecuación de energía de XFOIL, transición con e^n (Drela y Giles, n = 9), burbuja laminar con la ley 17/Re_theta, turbulenta con Head. `fina.py`: el avance de celda en celda. `reparte.py`: cuánto desliza la pared.
+- Mientras la capa es más fina que el punto de referencia, la pared desliza del todo y el roce entra como fuerza. Entre 0,8 y 1,2 veces ese punto se pasa poco a poco a la ley 4.
 - Da gratis la transición (punto 4 de la ficha), y es una sola receta: un cilindro se despega en laminar, porque su capa se separa antes de que crezcan las ondas; en un ala, la burbuja pasa a turbulenta y se vuelve a pegar.
+### Capa fina: por qué la transición saltaba en x/c = 0,12 en vez de 0,47 (4412 a 4 grados)
+Cinco fallos encadenados. Se ven con `capa_perfil.py ... --estado 1`, que imprime la capa por tramos:
+1. **Leía la velocidad de cada instante.** El aire que desliza ondulaba solo (ondas de 8 celdas que viajan, ±3 %) y la capa se daba por despegada; la transición falsa alimentaba las ondas. Con la media en el tiempo (`memo`, 40 celdas de recorrido) bajan al 0,1-0,5 %, como en aire ideal.
+2. **Leía la velocidad a 1,6 celdas**, que ya puede estar dentro de la capa: 1,31 donde fuera hay 1,42. Ahora sale de la presión en la pared con Bernoulli, suavizada a lo largo de ella (`liso`, 3 celdas).
+3. **Thwaites obedece al instante a la presión**, y el ruido de celda a celda despegaba la capa: el salto dependía de `liso` (0,28, 0,38 y 0,43 con 2, 3 y 4). Ahora se resuelven las dos ecuaciones de XFOIL 6.9 (cantidad de movimiento y energía, con sus cierres), donde la velocidad entra de forma lineal.
+   Relajar H hacia el equilibrio de Thwaites no vale: no es lineal y convierte el ruido en despegue. Tampoco basta con los cierres de 1987: con la velocidad del propio NeuralFoil saltaban antes de tiempo.
+   | Salto en x/c, dándoles la velocidad de NeuralFoil | 0° arriba | 0° abajo | 4° arriba | 8° arriba |
+   |---|---|---|---|---|
+   | NeuralFoil | 0,649 | 0,521 | 0,470 | 0,193 |
+   | Cierres de 1987 con el grosor de Thwaites | 0,589 | 0,329 | 0,421 | 0,154 |
+   | **Las dos ecuaciones de XFOIL 6.9** | 0,608 | 0,523 | 0,452 | 0,215 |
+   | ... con un 0,2 % de ruido en la velocidad | 0,577 | 0,415 | 0,434 | 0,205 |
+   Contra soluciones exactas: remanso, theta²k/nu 0,0857 (0,0854) y H 2,224 (2,216); placa, 0,666 (0,664) y 2,568 (2,591); cilindro ideal, despega a 105,3 grados (104,5); Howarth, a 0,99 (0,959), que es donde peor va.
+4. **La pared frenaba el aire para dejar el hueco de la capa.** Eso crea en la malla un escalón de 1 o 2 celdas que perdía 2,6 veces más impulso que el roce. Ahora desliza del todo mientras la capa está pegada; si se despega (H de 4,3 a 7,8), deja el hueco.
+5. **La presión se leía en cada celda de pared**, unas más cerca y otras más lejos: con la curvatura, un 0,2-0,4 % de ruido. Ahora, siempre a 1,6 celdas de la pared.
+Grosor (theta) frente a NeuralFoil, a 4 grados y antes del cambio de cierres, sin ajustar nada con él (`resultados/4412-capa-fina.txt`): arriba, laminar, a ±2 % de x/c = 0,03 a 0,35; abajo, laminar, a ±5 % de 0,03 a 0,8; arriba, todo turbulento, a ±4 % de 0,05 a 0,95.
+Donde peor va: abajo, todo turbulento, un 8-19 % fina hasta 0,25; tras la transición de arriba, un 5-9 % gruesa (salta en 0,39 en vez de 0,47).
+- **Para saber si falla la malla o las ecuaciones:** darles la velocidad de NeuralFoil en el procesador, con ruido y sin él (tabla de arriba). Tarda segundos y evita simular a ciegas.
+- `hib` 0,005 en vez de 0,02 se descontrola. No tocarlo.
+- La lista de celdas de pared cambia de orden en cada ejecución (la numera la gráfica): para comparar dos, emparejar por posición.
+- El balance de fuerza celda a celda no sirve para medir el roce: los escalones de la presión lo tapan. Mirar cómo crece theta.
+- Varias simulaciones planas a la vez en la gráfica tardan más que en fila (3 a la vez, 130 s; en fila, 90).
 ### La amortiguación entre mallas no es gratis
 `amort` 0,01 añade viscosidad en la frontera entre mallas. En un cilindro a Re = 40 sube la resistencia de 1,691 a 1,753; sin ella, la malla de dos niveles da lo mismo que una única del nivel de fuera (1,690), así que el acople está bien.
 Una única fina da 1,659; bandas de 10 celdas y 4 niveles, 1,746; la caja, 1,738; bandas de 24, 1,700. **Pendiente: ver cuánto pesa en la estela de los perfiles.**
@@ -83,3 +107,20 @@ Con transición libre, NeuralFoil: 0,05, 0,45, 0,91 y 1,22; resistencia 0,0083, 
 Un modelo turbulento correcto quedaría, por tanto, a un +8 y un +12 % del ensayo en 4 y 8 grados. No se ajusta nada para acercarse: se publica lo que salga, al lado de los dos.
 ## Fallo corregido de paso
 En los bordes periódicos, la pared usaba el rebote simple en vez del exacto. Corregido, el 4412 a 4 grados con 60 celdas y una posición pasa de 0,933 a 0,956. Los números publicados del prototipo llevan ese defecto.
+## Lo siguiente que falla: sobra sustentación, y crece con el ángulo
+Con los cierres de 1987 y cuatro posiciones (`resultados/4412-cierres87-240.txt`): 0,034, 0,489, 0,947 y 1,349 a -4, 0, 4 y 8 grados; NeuralFoil, con la misma pieza y transición libre, 0,047, 0,452, 0,908 y 1,227. En aire ideal al túnel le **falta** un 5 %, así que el roce quita bastante menos de lo que debe.
+Pista: cerca del borde de salida el grosor es correcto, pero el perfil es demasiado lleno (H de 1,5-1,6 donde NeuralFoil da 1,8-2,1): la capa turbulenta de la malla no nota la subida de presión. Mirar ahí antes que en el morro: ley de pared de equilibrio con subida de presión, tamaño de celda en el borde de salida, y Spalart-Allmaras suelto contra un caso conocido con subida de presión.
+### Causa probable: la ley de pared no cuenta la subida de presión
+Supone que el esfuerzo es el mismo en la pared y en el punto de referencia. Con presión que sube es `tau(y) = tau_pared + y dp/dx`, y a 1,6 celdas (240 por cuerda) la diferencia es enorme. Cuentas de `prototipo/ley_presion.py` (perfil de potencia y viscosidad turbulenta con el esfuerzo local), sin simular:
+| x/c, cara de arriba a 4 grados | 0,3 | 0,6 | 0,8 | 0,9 | 0,95 |
+|---|---|---|---|---|---|
+| Cf x1000 con la ley de hoy | 4,72 | 3,65 | 3,11 | 2,65 | 2,18 |
+| Cf x1000 con la subida de presión | 4,38 | 3,03 | 2,25 | 1,40 | 0,39 |
+| Esfuerzo en la referencia / en la pared | 1,7 | 3,0 | 4,9 | 10,6 | 54 |
+
+Con roce de más, el aire de abajo se frena menos, la capa no engorda por dentro y sobra sustentación. La placa plana no lo ve: allí la presión casi no cambia.
+**Arreglo que probar:** ley de pared con el término de presión, resolviendo en cada celda de pared el perfil hasta la referencia con Spalart-Allmaras (Berger y Aftosmis, «An ODE-based wall model for turbulent flow simulations»). El gradiente sale de `borde.py`, que ya tiene la presión media. Antes de medir el 4412, examinarla en un caso con subida de presión y resultado conocido, y volver a pasar la placa.
+## El cilindro no se despega (27-12-2026)
+Con la receta de las alas, a Re = 22 000 y 10 celdas de diámetro: resistencia 0,37 y 0,24 en dos posiciones, 0,31 de media (ensayo, 1,2). Sin ley de pared daba 1,19, pero esa receta no sirve para las alas.
+Por qué, con cuentas: la capa se despega en laminar, como debe, con theta de unas 0,03 celdas y Re_theta de unos 66. Con H = 6 las ondas llegan a n = 9 en unas 6 celdas (0,6 diámetros), pasa a turbulenta y `paso_capa` le da H = 1,4-2,2, es decir, la pega otra vez. En la realidad, a esas alturas el aire ya está lejos de la pared.
+**Arreglo que probar:** una burbuja solo se vuelve a pegar si Re_delta* en el despegue pasa de unos 400-500 (Owen y Klanfer, 1953; comprobar la fuente antes de usarlo). Aquí es de unos 260; en el 4412, Re_theta es de unos 600 y Re_delta* pasa de 2000. Es el mismo criterio para todas las piezas, sin mirar la forma.

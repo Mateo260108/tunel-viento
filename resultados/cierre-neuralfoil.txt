@@ -1,0 +1,6 @@
+0 grados, arriba: NeuralFoil 0.649 | mis ecuaciones con su velocidad y ruido de  0.00%: 0.608  0.20%: 0.577  0.50%: 0.539
+0 grados, abajo: NeuralFoil 0.521 | mis ecuaciones con su velocidad y ruido de  0.00%: 0.523  0.20%: 0.415  0.50%: 0.286
+4 grados, arriba: NeuralFoil 0.470 | mis ecuaciones con su velocidad y ruido de  0.00%: 0.452  0.20%: 0.434  0.50%: 0.421
+4 grados, abajo: NeuralFoil 1.000 | mis ecuaciones con su velocidad y ruido de  0.00%: 1.000  0.20%: 1.000  0.50%: 1.000
+8 grados, arriba: NeuralFoil 0.193 | mis ecuaciones con su velocidad y ruido de  0.00%: 0.215  0.20%: 0.205  0.50%: 0.141
+8 grados, abajo: NeuralFoil 1.000 | mis ecuaciones con su velocidad y ruido de  0.00%: 1.000  0.20%: 1.000  0.50%: 1.000

@@ -1,0 +1,5 @@
+# Con la capa fina de los cierres de 1987 y la presion leida en cada celda (antes de las ecuaciones de XFOIL 6.9)
+curvado -4 grados, 240 celdas: Cl=+0.0339 (referencia +0.0100, dif +0.0239) de -0.015 a +0.071  Cd=0.0083 de 0.0069 a 0.0115  transicion arriba 0.596 (de 0.483 a 0.689), abajo 0.066  mitades -0.015 -0.014 | 126 s
+curvado +0 grados, 240 celdas: Cl=+0.4892 (referencia +0.3700, dif +0.1192) de +0.450 a +0.514  Cd=0.0099 de 0.0091 a 0.0107  transicion arriba 0.496 (de 0.459 a 0.547), abajo 0.225  mitades +0.450 +0.450 | 116 s
+curvado +4 grados, 240 celdas: Cl=+0.9467 (referencia +0.7400, dif +0.2067, +27.9 %) de +0.920 a +0.971  Cd=0.0087 de 0.0055 a 0.0118  transicion arriba 0.375 (de 0.350 a 0.394), abajo 0.752  mitades +0.919 +0.920 | 116 s
+curvado +8 grados, 240 celdas: Cl=+1.3485 (referencia +1.0100, dif +0.3385, +33.5 %) de +1.335 a +1.360  Cd=0.0135 de 0.0099 a 0.0163  transicion arriba 0.074 (de 0.039 a 0.113), abajo 0.299  mitades +1.335 +1.336 | 116 s

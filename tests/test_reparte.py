@@ -10,7 +10,7 @@ def rf(e: wp.array(dtype=wp.vec4), m: float, nu: float, r: wp.array2d(dtype=floa
 
 
 def pide(E, chi=50.0, ut=0.005, m=0.12, d=0.5, fina=1):
-    E = np.atleast_2d(E); n = len(E); G = wp.zeros(n, dtype=wp.vec4, device="cpu"); r = A(np.full(n, ut), float); wp.launch(reparte, dim=n, inputs=[A(np.tile([m, 0, 0, chi], (n, 1)), wp.vec4), A(np.tile([0, 0, 1, d], (n, 1)), wp.vec4), A(E, wp.vec4), r, NU, H0, fina, G], device="cpu"); return G.numpy(), r.numpy()
+    E = np.atleast_2d(E); n = len(E); G = wp.zeros(n, dtype=wp.vec4, device="cpu"); r = A(np.full(n, ut), float); wp.launch(reparte, dim=n, inputs=[A(np.tile([m, 0, 0, chi], (n, 1)), wp.vec4), A(np.tile([m, 0, 0, chi], (n, 1)), wp.vec4), A(np.tile([0, 0, 1, d], (n, 1)), wp.vec4), A(E, wp.vec4), r, NU, H0, fina, G], device="cpu"); return G.numpy(), r.numpy()
 
 
 def test_sin_capa_fina_queda_la_ley_4():
@@ -20,18 +20,22 @@ def test_sin_capa_fina_queda_la_ley_4():
 
 
 def test_roce_de_la_capa_fina():
-    r = wp.zeros((4, 2), dtype=float, device="cpu"); wp.launch(rf, dim=4, inputs=[A([[0.1, 2.61, 0, 0], [0.1, 2.358, 0, 0], [0.1, 3.6, 0, 0], [0.1, 1.4, 9, 1]], wp.vec4), 0.12, NU, r], device="cpu"); r = r.numpy()
-    assert r[0, 0] == pytest.approx(NU * 0.22 * 0.12 / 0.1, rel=1e-3) and r[1, 0] == pytest.approx(NU * (0.22 + 1.57 * 0.075 - 1.8 * 0.075 ** 2) * 0.12 / 0.1, rel=5e-3) and r[2, 0] == 0 and r[3, 0] == pytest.approx(r[3, 1], rel=1e-6)
+    r = wp.zeros((4, 2), dtype=float, device="cpu"); wp.launch(rf, dim=4, inputs=[A([[0.1, 2.568, 0, 0], [0.1, 2.216, 0, 0], [0.1, 5.6, 0, 0], [0.1, 1.4, 9, 1]], wp.vec4), 0.12, NU, r], device="cpu"); r = r.numpy()
+    assert r[0, 0] == pytest.approx(NU * 0.2205 * 0.12 / 0.1, rel=0.01) and r[1, 0] == pytest.approx(NU * 0.360 * 0.12 / 0.1, rel=0.04) and r[2, 0] == 0 and r[3, 0] == pytest.approx(r[3, 1], rel=1e-6)
 
 
 def test_capa_mucho_mas_fina_que_la_celda():
-    G, r = pide([[0.02, 1.4, 9, 1], [0.02, 2.61, 0, 0]]); assert G[:, 0] == pytest.approx([2 * 0.028 / H0 ** 2, 2 * 0.0522 / H0 ** 2], rel=1e-4) and (G[:, 1] == 0).all() and G[:, 2] == pytest.approx(r ** 2, rel=1e-4) and G[1, 3] == 0
+    G, r = pide([[0.02, 1.4, 9, 1], [0.02, 2.61, 0, 0]]); assert (G[:, 0] == 0).all() and (G[:, 1] == 0).all() and G[:, 2] == pytest.approx(r ** 2, rel=1e-4) and G[1, 3] == 0
     de = 0.02 * (3.15 + 1.72 / 0.4 + 1.4); assert G[0, 3] == pytest.approx(0.41 * r[0] * 0.25 * de / NU, rel=1e-4) and G[0, 2] > 1.2 * G[1, 2] > 0
 
 
 def test_pasa_de_una_a_otra_sin_saltos():
     th = np.linspace(0.01, 0.6, 600); E = np.c_[th, 0 * th + 1.4, 0 * th + 9, 0 * th + 1]; G, r = pide(E); assert np.isfinite(G).all() and np.abs(np.diff(G[:, 0])).max() < 0.02 and np.abs(np.diff(r)).max() < 0.05 * r.max() and G[-1, 2] == 0 and G[0, 1] == 0
     G, r = pide(np.c_[th, 0 * th + 2.61, 0 * th, 0 * th]); assert G[-1, 0] == pytest.approx(1 / H0) and r[-1] ** 2 == pytest.approx(NU * 0.12 / H0, rel=1e-3) and (G[:, 1] == 0).all() and (G[:, 0] <= 1 / H0 + 1e-6).all()
+
+
+def test_al_despegarse_deja_su_hueco_poco_a_poco():
+    H = np.linspace(3.0, 9.0, 200); G, r = pide(np.c_[0 * H + 0.02, H, 0 * H, 0 * H]); assert (G[H <= 4.3, 0] == 0).all() and G[-1, 0] == pytest.approx(2 * 0.02 * 9 / H0 ** 2, rel=1e-4) and (np.diff(G[:, 0]) >= 0).all() and np.diff(G[:, 0]).max() < 0.01
 
 
 def test_despegada_en_laminar_no_desliza():

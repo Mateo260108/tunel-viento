@@ -18,13 +18,13 @@ def marcha(L, N, bid, S, nu, k=200, e0=(0.02, 2.36, 0, 0), ncrit=1e9, per=1):
 
 @pytest.mark.parametrize("gira", [0, 15, 45, 80])
 def test_placa_laminar(gira):
-    t, bid, L, N, s = pared(gira); s = s - s.min(); nu = 2e-5; E = marcha(L, N, bid, np.tile(0.1 * t, (len(L), 1)), nu); k = (s > 25) & (s < s.max() - 4); assert E[k, 0] == pytest.approx(np.sqrt(0.45 * nu * s[k] / 0.1), rel=0.06) and E[k, 1] == pytest.approx(np.full(k.sum(), 2.61), abs=0.02) and (E[k, 3] == 0).all()
+    t, bid, L, N, s = pared(gira); s = s - s.min(); nu = 2e-5; E = marcha(L, N, bid, np.tile(0.1 * t, (len(L), 1)), nu); k = (s > 25) & (s < s.max() - 4); assert E[k, 0] == pytest.approx(0.664 * np.sqrt(nu * s[k] / 0.1), rel=0.06) and E[k, 1] == pytest.approx(np.full(k.sum(), 2.591), abs=0.03) and (E[k, 3] == 0).all()
     borde = E[s < 0.3, 0]; assert borde == pytest.approx(np.full(len(borde), np.sqrt(0.075 * nu * 1.5 / 0.1)), rel=1e-3)
 
 
 @pytest.mark.parametrize("gira", [0, 30])
 def test_remanso_reparte_a_los_dos_lados(gira):
-    t, bid, L, N, s = pared(gira); s0 = 3.4; nu = 2e-5; k0 = 0.003; E = marcha(L, N, bid, (k0 * (s - s0))[:, None] * t, nu); k = (np.abs(s - s0) > 6) & (np.abs(s) < 36); assert E[k, 0] == pytest.approx(np.full(k.sum(), np.sqrt(0.075 * nu / k0)), rel=0.08) and np.isfinite(E).all()
+    t, bid, L, N, s = pared(gira); s0 = 3.4; nu = 2e-5; k0 = 0.003; E = marcha(L, N, bid, (k0 * (s - s0))[:, None] * t, nu); k = (np.abs(s - s0) > 6) & (np.abs(s) < 36); assert E[k, 0] == pytest.approx(np.full(k.sum(), np.sqrt(0.0854 * nu / k0)), rel=0.08) and np.isfinite(E).all()
 
 
 def test_transicion_y_nada_vuelve_atras():

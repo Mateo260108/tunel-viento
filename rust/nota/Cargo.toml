@@ -1,0 +1,11 @@
+[package]
+name = "nota"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "Compara lo medido con los límites del examen y escribe la tabla de aprobados y suspensos"
+
+[dependencies]
+
+[dev-dependencies]
+serde_json = "1"

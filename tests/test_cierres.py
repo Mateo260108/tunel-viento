@@ -33,20 +33,20 @@ def test_formulas():
 
 
 def test_placa_laminar():
-    s = np.arange(0, 400, 1.5); E = lleva(s, 0 * s + 0.1, 1e-5, 1e9); assert E[20:, 0] == pytest.approx(np.sqrt(0.45 * 1e-5 * s[20:] / 0.1), rel=2e-3) and E[-1, 1] == pytest.approx(2.61, abs=0.01) and (E[:, 3] == 0).all()
+    s = np.arange(0, 400, 1.5); E = lleva(s, 0 * s + 0.1, 1e-5, 1e9); assert E[20:, 0] == pytest.approx(0.664 * np.sqrt(1e-5 * s[20:] / 0.1), rel=0.01) and E[-1, 1] == pytest.approx(2.591, abs=0.03) and (E[:, 3] == 0).all()
 
 
 def test_remanso():
-    s = np.arange(0, 60, 1.5); E = lleva(s, 0.002 * s, 1e-5, e0=(0.02, 2.36, 0, 0)); assert E[5:, 0] == pytest.approx(np.full(len(s) - 5, np.sqrt(0.075 * 1e-5 / 0.002)), rel=0.03) and E[-1, 1] == pytest.approx(2.358, abs=0.03)
+    s = np.arange(0, 60, 1.5); E = lleva(s, 0.002 * s, 1e-5, e0=(0.02, 2.36, 0, 0)); assert E[10:, 0] == pytest.approx(np.full(len(s) - 10, np.sqrt(0.0854 * 1e-5 / 0.002)), rel=0.02) and E[-1, 1] == pytest.approx(2.216, abs=0.06)   # Hiemenz, exacta (Thwaites, 2,358)
 
 
 def test_cilindro_se_despega_a_103_grados():
-    a = np.radians(np.arange(0.5, 150, 1.0)); R = 50.0; E = lleva(a * R, 0.2 * np.sin(a), 1e-5, 1e9, e0=(np.sqrt(0.075 * 1e-5 / (0.2 / R)), 2.36, 0, 0)); assert 100 < np.degrees(a[np.argmax(E[:, 1] >= 3.5)]) < 106 and (np.diff(E[E[:, 1] >= 3.5, 1]) >= 0).all() and (E[:, 3] == 0).all()
+    a = np.radians(np.arange(0.5, 150, 0.1)); R = 50.0; E = lleva(a * R, 0.2 * np.sin(a), 1e-5, 1e9, e0=(np.sqrt(0.075 * 1e-5 / (0.2 / R)), 2.36, 0, 0)); assert 100 < np.degrees(a[np.argmax(E[:, 1] > 4.28)]) < 106 and (np.diff(E[E[:, 1] > 4.28, 1]) >= 0).all() and (E[:, 3] == 0).all()
 
 
 def test_transicion_en_placa():
     """el mismo criterio sumado aparte con pasos muy finos"""
-    nu, U = 1e-4, 0.1; x = np.linspace(1, 6000, 600001); th = np.sqrt(0.45 * nu * x / U); H = 2.61; a = 1 / (H - 1); lg = (1.415 * a - 0.489) * np.tanh(20 * a - 12.9) + 3.295 * a + 0.44
+    nu, U = 1e-4, 0.1; x = np.linspace(1, 6000, 600001); th = np.sqrt(0.45 * nu * x / U); H = 2.568; a = 1 / (H - 1); lg = (1.415 * a - 0.489) * np.tanh(20 * a - 12.9) + 3.295 * a + 0.44
     r = 0.01 * np.sqrt((2.4 * H - 3.7 + 2.5 * np.tanh(1.5 * H - 4.65)) ** 2 + 0.25) * 0.5 * (0.058 * (H - 4) ** 2 * a - 0.068 + (6.54 * H - 14.07) / H ** 2) / th * (U * th / nu > 10 ** lg); x9 = x[np.searchsorted(np.cumsum(r) * (x[1] - x[0]), 9.0)]
     s = np.arange(0, 6000, 2.0); E = lleva(s, 0 * s + U, nu); i = np.argmax(E[:, 3] > 0.5); assert s[i] == pytest.approx(x9, rel=0.02) and 2e6 < s[i] * U / nu < 4e6 and E[i, 1] == pytest.approx(1.4, abs=0.01) and E[i, 0] == pytest.approx(E[i - 1, 0], rel=0.02)
 
@@ -62,4 +62,15 @@ def test_turbulenta_con_subida_y_bajada_de_presion():
 
 
 def test_tras_despegarse_en_laminar_acaba_en_turbulento():
-    s = np.arange(0, 900, 1.5); u = np.where(s < 100, 0.1, np.maximum(0.1 - 0.0004 * (s - 100), 0.09)); E = lleva(s, u, 2e-5, e0=(0.15, 2.6, 0, 0)); i, j = np.argmax(E[:, 1] >= 3.5), np.argmax(E[:, 3] > 0.5); assert 0 < i < j and 0.5 < (s[j] - s[i]) / E[i, 0] / 300 < 2 and E[j, 1] <= 2.2 + 1e-5 and np.isfinite(E).all()
+    s = np.arange(0, 900, 1.5); u = np.where(s < 100, 0.1, np.maximum(0.1 - 0.0004 * (s - 100), 0.09)); E = lleva(s, u, 2e-5, e0=(0.15, 2.6, 0, 0)); i, j = np.argmax(E[:, 1] > 4.28), np.argmax(E[:, 3] > 0.5); assert 0 < i < j and 0.5 < (s[j] - s[i]) / E[i, 0] / 300 < 2 and E[j, 1] <= 2.2 + 1e-5 and np.isfinite(E).all()
+
+
+def test_el_ruido_de_la_malla_no_despega_la_capa():
+    """cae la velocidad hasta despegar; con ondas del 0,2 % y 8 celdas encima (lo mas que se mide en el tunel), casi en el mismo sitio"""
+    s = np.arange(0, 400, 1.5); u = np.minimum(0.15, 0.15 * (1 - (s - 60) / 1500)); nu = 3e-5; sitio = lambda u: s[np.argmax(lleva(s, u, nu, 1e9, e0=(0.05, 2.36, 0, 0))[:, 1] > 4.28)]; a = sitio(u); assert a > 100
+    for fase in (0, 1, 2, 3, 4, 5): assert sitio(u * (1 + 0.002 * np.sin(2 * np.pi * s / 8 + fase))) == pytest.approx(a, rel=0.2)
+
+
+def test_howarth():
+    """u = 1 - x/8: el roce se anula (H = 3,83 en estos cierres) en 0,959 en la solucion exacta. Aqui sale 0,99: es el error propio de los cierres de XFOIL (Thwaites, 0,984)"""
+    x = np.linspace(0, 1.3, 400); E = lleva(x * 300, 0.1 * (1 - x / 8), 1e-5, 1e9); assert x[np.argmax(E[:, 1] >= 3.83)] == pytest.approx(0.959, rel=0.05)

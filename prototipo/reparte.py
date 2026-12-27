@@ -1,5 +1,5 @@
 import warp as wp
-from cierres import lam_l, tur_cf
+from cierres import lam_roce, tur_cf
 from sa import fv1
 
 @wp.func
@@ -10,18 +10,10 @@ def roce_fino(theta: float, H: float, g: float, m: float, nu: float) -> float:
     if g >= 0.5:
         return 0.5 * tur_cf(H, re) * m * m
     else:
-        if H >= 3.5:
-            return 0.0
-        lam = float(0.0)
-        if H <= 2.61:
-            disc = wp.max(3.75 * 3.75 - 4.0 * 5.24 * (2.61 - H), 0.0)
-            lam = (3.75 - wp.sqrt(disc)) / (2.0 * 5.24)
-        else:
-            lam = 0.0731 / (H - 2.088) - 0.14
-        return nu * lam_l(lam) * m / theta
+        return nu * lam_roce(H) * m / theta
 
 @wp.kernel
-def reparte(S: wp.array(dtype=wp.vec4), N: wp.array(dtype=wp.vec4), E: wp.array(dtype=wp.vec4), roce: wp.array(dtype=float), nu: float, h: float, fina: int, G: wp.array(dtype=wp.vec4)):
+def reparte(S: wp.array(dtype=wp.vec4), V: wp.array(dtype=wp.vec4), N: wp.array(dtype=wp.vec4), E: wp.array(dtype=wp.vec4), roce: wp.array(dtype=float), nu: float, h: float, fina: int, G: wp.array(dtype=wp.vec4)):
     b = wp.tid()
     sv = S[b]
     nv = N[b]
@@ -59,8 +51,9 @@ def reparte(S: wp.array(dtype=wp.vec4), N: wp.array(dtype=wp.vec4), E: wp.array(
         de = theta * (3.15 + 1.72 / (H - 1.0)) + ds
         x = wp.clamp((de / h - 0.8) / 0.4, 0.0, 1.0)
         w = x * x * (3.0 - 2.0 * x)
-        af = wp.min(2.0 * ds / h, 1.0) / h
-        tf = roce_fino(theta, H, g, m, nu)
+        # pegada, la pared desliza del todo y la capa solo cuenta por su roce: frenarla para dejar su hueco creaba en la malla una capa de 1 o 2 celdas que perdia 2,6 veces mas impulso que el roce. Despegada (H de 4,3 a 7,8, poco a poco), si deja el hueco
+        af = wp.clamp((H - 4.3) / 3.5, 0.0, 1.0) * wp.min(2.0 * ds / h, 1.0) / h
+        tf = roce_fino(theta, H, g, wp.length(wp.vec3(V[b][0], V[b][1], V[b][2])), nu)   # con la velocidad de fuera de la capa (borde.py)
         a2 = (1.0 - w) * af + w * a
         tau2 = (1.0 - w) * tf + w * tau
         u2 = wp.sqrt(tau2)

@@ -1,5 +1,5 @@
 """Efecto suelo: el perfil curvado, invertido como en un coche, cerca de un suelo que se mueve con el viento, frente al flujo ideal con el perfil reflejado.
-Uso: suelo.py [--celdas 120] [--ang 4] [--alturas 2,0.8,0.42,0.3] [--ideal] [--base 0.920] [--piso movil|liso] [--t 25] [--ancho 8] [--mapa carpeta]
+Uso: suelo.py [--celdas 120] [--ang 4] [--alturas 2,0.8,0.42,0.3] [--ideal] [--base 0.920] [--piso movil|liso] [--t 25] [--ancho 8] [--ley 3] (4: la receta unica, receta.py) [--mapa carpeta]
 altura: hueco entre el punto mas bajo y el suelo, en cuerdas. base: carga sin suelo ya medida con los mismos ajustes, para no repetirla. mapa: guarda perdida de presion total y presion de cada caso"""
 import sys
 import numpy as np
@@ -7,6 +7,7 @@ sys.path[:0] = ["herramientas", "prototipo"]
 from glb import leer
 from corte import soldar
 from diagnostico import paneles, contorno, op
+from receta import RECETA
 g = op("ang", 4.0); r = np.radians(g); v, f = soldar(*leer("salida/perfil.glb")["curvado"]); v = v[:, [0, 2, 1]] * [1, -1, 1] - [0, 0, 90]
 v = v * [1, 1, -1]; f = f[:, ::-1]; v[:, 0] -= v[:, 0].min(); v = np.c_[v[:, 0] * np.cos(r) - v[:, 2] * np.sin(r), v[:, 1], v[:, 0] * np.sin(r) + v[:, 2] * np.cos(r)]   # invertido y con el morro hacia abajo
 def ideal(h, presiones=False):
@@ -17,7 +18,7 @@ def tunel(h):
     c = op("celdas", 120); dx = 120 / c; n = op("niveles", 4); b = op("ancho", 8) * dx; y = (-80 - b / 2, -80 + b / 2); lo, hi = v.min(0), v.max(0); mg = op("margen", 40)
     s0 = lo[2] - 1200 if h is None else lo[2] - h * 120; C = [(-1200, 1920, *y, s0, s0 + 1200 + (1200 if h is None else 0))]
     for j in range(n - 2, -1, -1): z = lo[2] - mg * 2 ** j; C.append((lo[0] - mg * 2 ** j, hi[0] + 2 * mg * 2 ** j, *y, s0 if h is not None and z < s0 + 24 * 2 ** j else z, hi[2] + mg * 2 ** j))
-    return Anidado({"curvado": (v, f)}, C, dx, 120, 8e5, U=op("U", 0.1), cs=op("cs", 0.1), suelo=h is not None and op("piso", "movil") == "movil", lado="periodico", ley=3, dmin=0.1), c / op("U", 0.1) / 2 ** (n - 1), b
+    return Anidado({"curvado": (v, f)}, C, dx, 120, 8e5, U=op("U", 0.1), suelo=h is not None and op("piso", "movil") == "movil", lado="periodico", ley=op("ley", 3), dmin=0.1, **(RECETA if op("ley", 3) == 4 else dict(cs=op("cs", 0.1)))), c / op("U", 0.1) / 2 ** (n - 1), b
 def pinta(T, h, ruta):
     """arriba, energia perdida por el aire (blanco = toda); abajo, succion. Malla fina, corte por el centro"""
     from PIL import Image

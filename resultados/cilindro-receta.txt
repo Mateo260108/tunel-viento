@@ -1,0 +1,16 @@
+turno: esperando a que acabe el simulador
+Warp 1.20.1 initialized:
+   CUDA Toolkit 13.4, Driver 13.5
+   Devices:
+     "cpu"      : "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel"
+     "cuda:0"   : "NVIDIA RTX A5000 Laptop GPU" (16 GiB, sm_86, mempool enabled)
+   Kernel cache:
+     \\?\C:\Users\USER\AppData\Local\NVIDIA\warp\Cache\1.20.1
+Module lbm 626c8fa load on device 'cuda:0' took 15.60 ms  (cached)
+Module pared afcea53 load on device 'cuda:0' took 3.85 ms  (cached)
+Module borde 4aae3c9 load on device 'cuda:0' took 1693.39 ms  (compiled)
+Module fina 0d1f064 load on device 'cuda:0' took 1407.59 ms  (compiled)
+Module reparte 23031f7 load on device 'cuda:0' took 518.19 ms  (compiled)
+Module sa_transporte 9c49302 load on device 'cuda:0' took 3.30 ms  (cached)
+Module anidado cf1831b load on device 'cuda:0' took 4.62 ms  (cached)
+cilindro 30 mm, Re 22000, 10.00 celdas, ley 4: Cd=0.308 (ensayos 1.2, -74 %) por posicion [0.373, 0.242] bloques ±0.002, oscilacion lateral 0.082 | 142 s

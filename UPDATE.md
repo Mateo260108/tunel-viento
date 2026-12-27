@@ -1,22 +1,22 @@
-# Iteración 4 · Por qué el 4412 tenía el doble de resistencia: tres causas
+# Iteración 5 · La transición ya no salta por el ruido de la malla
 **Hecho:**
-- **4412 con la ley 4, cuatro posiciones** (240 celdas, antes de los arreglos): 0,000, 0,442, 0,872 y 1,282 a -4, 0, 4 y 8 grados (`resultados/4412-ley4-240.txt`; el diagnóstico, en `4412-diagnostico.txt`). Aprueba -4; 0, 4 y 8 suspenden (+0,07, +18 % y +27 %).
-- Con el diagnóstico nuevo, `prototipo/capa_perfil.py`, encontradas las tres causas (`notas/capa-limite.md`):
-  1. La capa nace gorda en el morro: la pared no representa nada más fino que 1,6 celdas. **Arreglado con la capa fina** para el aire todo turbulento.
-  2. `amort` frena el aire liso. Arreglado: `--amort 0 --hibf 0.3`.
-  3. El torbellino de arranque y los bordes. Arreglado con el campo lejano, ya en `examen.py` para perfiles planos con bandas (`--lejano 0` lo apaga).
-- **La referencia de NeuralFoil estaba mal elegida:** 0,87 y 1,24 eran con el canto de salida abierto. Con nuestra pieza, que acaba en filo, es 0,80 y 1,13 (OpenFOAM: 0,82 y 1,15). Tabla: `resultados/neuralfoil-pieza.txt`.
-- **Resistencia a 4 grados, una posición: de 0,0202 a 0,0148** con todo turbulento (NeuralFoil, 0,0137); sustentación 0,877. En x/c = 0,95 el grosor es 6,27 (NeuralFoil, 6,28).
-- Capa fina: `cierres.py`, `fina.py` y `reparte.py` (de Qwen4; en `fina.py` y `cascada.py` corregí unas líneas), en `lbm.py`, apagada por defecto (`--fina 1`). Todos los tests pasan; la esfera (1,116) y el 4412 con la ley 3 (0,956) salen idénticos a antes.
+- **Encontrados y arreglados cinco fallos de la capa fina** (`notas/capa-limite.md`): leía la velocidad de cada instante, dentro de la capa y a distancias distintas; las ecuaciones obedecían al ruido; y la pared frenaba el aire de más. Ahora lee la presión media a distancia fija (`prototipo/borde.py`) y resuelve las dos ecuaciones de XFOIL 6.9 (`cierres.py`).
+- **Las ecuaciones, solas, ya aciertan:** con la velocidad de NeuralFoil saltan a menos de 0,05 de la cuerda de donde salta él, en las dos caras y a 0, 4 y 8 grados (`prototipo/cierre_neuralfoil.py`, segundos).
+- **Una sola receta**, en `prototipo/receta.py`: la leen `examen.py`, `placa.py`, `capa_perfil.py` y `cilindro.py` con `--ley 4`.
+- Placa plana con la capa fina: A, B y C aprueban (medida antes de las ecuaciones nuevas, que no usa: es toda turbulenta). Los tests de la capa laminar usan ahora soluciones exactas; el de Howarth, con margen del 5 %, porque los cierres de XFOIL se van un 3 %.
+- Dos encargos en Rust, con sus tests: `encargos/malla.md` (leer GLB y STL) y `encargos/nota_rust.md` (la nota del examen).
+- **4412 a 0 grados con las ecuaciones nuevas, una posición:** salto en 0,60 (NeuralFoil, 0,65), sustentación 0,463 y resistencia 0,0070 (NeuralFoil, 0,452 y 0,0067; antes, 0,0099). Esfera: 1,116, aprueba igual que antes.
+- **4412, cuatro posiciones, con los cierres anteriores** (`resultados/4412-cierres87-240.txt`): sustentación 0,034, 0,489, 0,947 y 1,349; resistencia 0,0083, 0,0099, 0,0087 y 0,0135. La sustentación solo aprueba a -4 grados; la resistencia aprueba a 4 y 8 y suspende a 0 (+24 %).
 **Pendiente o con fallos:**
-- **La transición salta demasiado pronto:** con `--ncrit 9 --chi 0.02`, resistencia 0,0136 (NeuralFoil, 0,0077) y roce ya turbulento en x/c = 0,29. Sospecha: la velocidad cambia a saltos de celda a celda, lambda baja de -0,09 y la capa se da por despegada.
-- En la tabla de `capa_perfil.py`, theta por debajo de 0,65 no es fiable: supone la ley de pared hasta 1,5 celdas. Con la capa fina hay que leerla de `T.fino.E`.
-- Los valores por defecto de `amort` y `hibf` siguen siendo los viejos (0,01 y 0,02): cambiarlos cuando la placa plana (A, B y C) vuelva a aprobar con los nuevos.
-- Aire ideal: aún falta un 5 % de sustentación con 240 celdas (0,948 de 0,998). Mirar el borde de salida, que en las últimas celdas es más fino que una.
+- **Sobra sustentación, y más cuanto más ángulo** (+10 % sobre NeuralFoil a 8 grados). Causa probable, con cuentas: la ley de pared no cuenta la subida de presión y cerca del borde de salida da de 2 a 5 veces más roce del debido (final de `notas/capa-limite.md`).
+- **El cilindro suspende: 0,31 de 1,2** (`resultados/cilindro-receta.txt`). Se despega en laminar, pero el modelo lo vuelve a pegar como si fuera la burbuja de un ala. Idea: criterio de Owen y Klanfer (final de `notas/capa-limite.md`).
+- Lanzado con las ecuaciones nuevas y sin leer aún: `resultados/4412-receta-240.txt` y `.tmp/qwen.txt` (los dos encargos). Si faltan o están vacíos, repetirlos.
+- `test_malla.py` y `test_nota_rust.py` fallan hasta que Qwen4 entregue su código. Los demás pasan.
 **Siguiente:**
-1. Imprimir en `capa_perfil.py` el estado de la capa a lo largo de la pared (`T.fino.E`: theta, H, n, turbulenta) y ver dónde y por qué salta la transición. Orden: `python herramientas/turno.py sim python prototipo/capa_perfil.py curvado 4 --celdas 240 --amort 0 --hibf 0.3 --fina 1 --ncrit 9 --chi 0.02 --xtr 1.0`.
-2. Arreglarla (suavizar el cambio de velocidad, medir lambda en un tramo más largo) y comparar con 0,65, 0,47 y 0,19 a 0, 4 y 8 grados.
-3. Placa plana con la receta nueva; luego 4412 a todos los ángulos con cuatro posiciones, el máximo, el cilindro a Re 22 000 y la esfera, todo con lo mismo.
+1. Leer esas medidas. Órdenes: `python herramientas/turno.py sim python prototipo/examen.py 4412 -4 0 4 8 --ley 4 --plano 1 --banda 20 --niveles 6 --celdas 240 --desfases 4` (8 minutos, de fondo).
+2. Ley de pared con subida de presión (`prototipo/sa.py`, `pared.py`, `reparte.py`; cálculo de partida, `ley_presion.py`). Fijar antes, en un commit, un caso con subida de presión y resultado conocido.
+   Luego, el despegue sin vuelta del cilindro (`cierres.py`, `paso_capa`).
+3. Placa plana, 4412 completo, máximo, cilindro, esfera, gota y efecto suelo (`suelo.py --ley 4`), todo con `receta.py`.
 **Preguntas para el usuario:**
-- Tu checkpoint del 4412 (`BASE.md`) usa 0,87 y 1,24 a 4 y 8 grados, que son de un perfil con el canto de salida abierto. Con nuestra pieza, que acaba en filo, el nivel normal es 0,80 y 1,13, más exigente: hoy medimos 0,877 a 4 grados, que pasaría el primero y no el segundo.
-  Mientras no digas otra cosa, solo pongo la etiqueta si cumple el exigente, y publico los dos.
+- Tu checkpoint del 4412 (`BASE.md`) usa 0,87 y 1,24 a 4 y 8 grados, que son de un perfil con el canto de salida abierto y todo turbulento. Con nuestra pieza, que acaba en filo, y la transición donde toca, un simulador correcto da 0,05, 0,45, 0,91 y 1,23.
+  Mientras no digas otra cosa, pongo la etiqueta solo si cumple estos, y publico los dos.

@@ -3,6 +3,7 @@ Uso: placa.py [--dx 2] [--gira 0] [--ley 4] [--lejos 1.6] [--banda 20] [--nivele
 import sys, time
 import numpy as np, warp as wp
 sys.path[:0] = [".", "herramientas", "prototipo"]
+from receta import RECETA
 from anidado import Anidado
 from examen import op
 from banco.capa import cf_ks, integra, placa, prisma
@@ -40,7 +41,7 @@ def analiza(T, e, n, X):
     return S
 
 if __name__ == "__main__":
-    dx, gira = op("dx", 2.0), op("gira", 0.0); t0 = time.time(); T, e, n, F = corre(dx, gira, op("ley", 4), op("lejos", 1.6), op("banda", 20), op("niveles", 5), op("t", 4.0), **{q: op(q, d) for q, d in (("hib", 0.02), ("masa", 0.0), ("amort", 0.01), ("cada", 16)) if "--" + q in sys.argv}); X = np.arange(300, 850, 50.0); S = analiza(T, e, n, X)
+    dx, gira = op("dx", 2.0), op("gira", 0.0); t0 = time.time(); T, e, n, F = corre(dx, gira, op("ley", 4), op("lejos", 1.6), op("banda", 20), op("niveles", 5), op("t", 4.0), **{**({q: d for q, d in RECETA.items() if q not in ("cs", "lejos")} | {"ncrit": 0.0} if op("ley", 4) == 4 else {}), **{q: op(q, d) for q, d in (("hib", 0.02), ("hibf", 0.3), ("fina", 1), ("ncrit", 0.0), ("chi", 0.02), ("liso", 3.0), ("masa", 0.0), ("amort", 0.01), ("cada", 16)) if "--" + q in sys.argv}}); X = np.arange(300, 850, 50.0); S = analiza(T, e, n, X)
     print(f"placa {gira:g} grados, celda {dx:g} mm, {T.celdas / 1e6:.2f} M celdas por paso grueso, {time.time() - t0:.0f} s | fuerza a lo largo y a traves (x1000): {1e3 * (F[[0, 2]] @ e) / (1000 * dx):.3f} {1e3 * (F[[0, 2]] @ n) / (1000 * dx):.3f}")
     for s in S[::2]: print(f"  x={s['x']:.0f}: Cf={1e3 * s['cf']:.3f} frente a KS {1e3 * s['ks']:.3f} ({100 * (s['cf'] / s['ks'] - 1):+.1f} %)  Re_th={s['re']:.0f} H={s['H']:.2f} d99={s['d99']:.1f} celdas, y+ por celda {s['ut'] / T.fino.p.nu:.0f}, Ue={s['ue'] / 0.1:.3f}, area {s['area']:.3f}")
     print("  de 300 a 850 mm, " + "; ".join(f"{l}: roce aplicado / ley = {q:.3f}, ley {c:.3f}" for l, q, c in T.neto))
