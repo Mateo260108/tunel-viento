@@ -1,7 +1,7 @@
 # Iteración 4 · Por qué el 4412 tenía el doble de resistencia: tres causas
 **Hecho:**
-- **4412 con la ley 4, cuatro posiciones** (240 celdas, antes de los arreglos): 0,000, 0,442, 0,872 y 1,282 a -4, 0, 4 y 8 grados; resistencia 0,017, 0,0165, 0,020 y 0,028 (`resultados/4412-ley4-240.txt`; el diagnóstico, en `4412-diagnostico.txt`). Aprueba -4; 0, 4 y 8 suspenden (+0,07, +18 % y +27 %).
-- Diagnóstico nuevo, `prototipo/capa_perfil.py`: separa presión y roce, compara la capa límite punto a punto con NeuralFoil y lee la resistencia en la estela. Encontradas las tres causas (`notas/capa-limite.md`):
+- **4412 con la ley 4, cuatro posiciones** (240 celdas, antes de los arreglos): 0,000, 0,442, 0,872 y 1,282 a -4, 0, 4 y 8 grados (`resultados/4412-ley4-240.txt`; el diagnóstico, en `4412-diagnostico.txt`). Aprueba -4; 0, 4 y 8 suspenden (+0,07, +18 % y +27 %).
+- Con el diagnóstico nuevo, `prototipo/capa_perfil.py`, encontradas las tres causas (`notas/capa-limite.md`):
   1. La capa nace gorda en el morro: la pared no representa nada más fino que 1,6 celdas. **Arreglado con la capa fina** para el aire todo turbulento.
   2. `amort` frena el aire liso. Arreglado: `--amort 0 --hibf 0.3`.
   3. El torbellino de arranque y los bordes. Arreglado con el campo lejano, ya en `examen.py` para perfiles planos con bandas (`--lejano 0` lo apaga).
@@ -17,7 +17,6 @@
 1. Imprimir en `capa_perfil.py` el estado de la capa a lo largo de la pared (`T.fino.E`: theta, H, n, turbulenta) y ver dónde y por qué salta la transición. Orden: `python herramientas/turno.py sim python prototipo/capa_perfil.py curvado 4 --celdas 240 --amort 0 --hibf 0.3 --fina 1 --ncrit 9 --chi 0.02 --xtr 1.0`.
 2. Arreglarla (suavizar el cambio de velocidad, medir lambda en un tramo más largo) y comparar con 0,65, 0,47 y 0,19 a 0, 4 y 8 grados.
 3. Placa plana con la receta nueva; luego 4412 a todos los ángulos con cuatro posiciones, el máximo, el cilindro a Re 22 000 y la esfera, todo con lo mismo.
-4. `cascada.py` (pasar el aire de una malla gruesa a una fina) es para las piezas 3D; aún no se usa.
 **Preguntas para el usuario:**
 - La sustentación del 4412 a 4 y 8 grados (0,74 y 1,01 del ensayo, ±5 %) parece inalcanzable para un modelo correcto, aunque por menos de lo que dije: con nuestra pieza, NeuralFoil turbulento y OpenFOAM se quedan a un +8-11 y un +12-14 %, no a +17 y +23.
   No ajusto nada para acercarme. Si prefieres otra referencia para esos dos ángulos, dilo.

@@ -29,8 +29,7 @@
 - Python del proyecto: `.venv/Scripts/python` (numpy, warp-lang 1.20.1, NeuralFoil, pytest). Todo se lanza desde la raíz del proyecto.
 - Gráficas: NVIDIA RTX A5000 portátil de 16 GB e Intel UHD integrada. **Con batería la NVIDIA va unas 4 veces más lenta:** antes de una tanda larga, mirar si está enchufado.
 - **Rust 1.101 instalado** en `.rust/` (Mateo lo autorizó el 27-12). No está en el PATH: `python herramientas/rust.py test --release …` equivale a `cargo test --release …`. Variante `x86_64-pc-windows-gnu`; usa el ensamblador de `ziglang` (`.venv`) para enlazar.
-- **wgpu 31 comprobado** con un cálculo pequeño en las dos gráficas, con Vulkan y con DirectX 12. En Vulkan las dos admiten números de 16 bits; en DirectX 12, no. Enlace máximo por búfer: 1 GB en la Intel y 2 GB en la NVIDIA, así que una malla grande
-  va repartida en varios. Compilar wgpu de cero, 1 minuto. Encargos en Rust a Qwen4: su test es un `.py` que llama a `rust.cargo`; sin probar todavía.
+- **wgpu 31 comprobado** con un cálculo pequeño en las dos gráficas, con Vulkan y con DirectX 12. En Vulkan las dos admiten números de 16 bits; en DirectX 12, no. Límites de memoria por búfer, en `notas/rust.md`. Compilar wgpu de cero, 1 minuto. Encargos en Rust a Qwen4: su test es un `.py` que llama a `rust.cargo`; sin probar todavía.
 - OpenFOAM v2606: `../Automovilismo/blender-2-0/openfoam`. Se lanza con `cfd/foam.py`.
 ## Mapa
 - `herramientas/turno.py sim|qwen|estado` reparte la gráfica (tras `sim`, escribir `python`, no su ruta) · `tests.py` todos los tests a la vez · `glb.py` lee GLB (mm, Z arriba) · `corte.py` suelda y corta mallas

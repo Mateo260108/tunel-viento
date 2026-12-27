@@ -9,3 +9,5 @@
 los tests de Couette, Poiseuille y Taylor-Green y, si hace falta, el paso AA. Antes de escribir el núcleo, leer `crates/lbm-gpu/src/lbm.wgsl` y `native.rs`.
 
 **Rehacer la instalación:** `rustup-init` de static.rust-lang.org con `RUSTUP_HOME` y `CARGO_HOME` en `.rust/`, `--no-modify-path`, perfil mínimo.
+**Memoria:** Enlace máximo por búfer: 1 GB en la Intel y 2 GB en la NVIDIA, así que una malla grande
+  va repartida en varios.
