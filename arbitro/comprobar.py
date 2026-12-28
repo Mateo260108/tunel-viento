@@ -3,7 +3,7 @@
 python arbitro/comprobar.py                      todas las piezas del plan, con datos nuevos cada vez, y la auditoria. Acaba en 0 solo si todo pasa
 python arbitro/comprobar.py lee_pared.wgsl       una pieza (o varias)
 python arbitro/comprobar.py --plantilla X.wgsl   la cabecera exacta con la que tiene que empezar esa pieza
-Opciones: --grafica intel|nvidia   --semilla N (repite un caso)   --veces 2   --sin-auditoria
+Opciones: --grafica intel|nvidia   --semilla N (repite un caso)   --veces 2   --sin-auditoria   --sin-git (no mira que archivos han cambiado)
 """
 import contextlib, io, os, pathlib, re, subprocess, sys, time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -29,10 +29,10 @@ def numeros_del_prototipo():
 def git(*a): return subprocess.run(["git", *a], cwd=RAIZ, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.splitlines()
 
 
-def auditoria(contra="qwen-base"):
+def auditoria(contra="qwen-base", en_git=True):
     """lo que un examen no ve: archivos ajenos tocados, numeros sin origen, codigo vetado y restos a medias"""
     r = []; base = (git("rev-parse", "--verify", "-q", contra) or git("merge-base", "main", "HEAD") or ["HEAD"])[0]      # qwen-base: la etiqueta de como quedo la rama al prepararla
-    for f in sorted(set(git("diff", "--name-only", base)) | set(git("ls-files", "--others", "--exclude-standard"))):
+    for f in sorted(set() if not en_git else set(git("diff", "--name-only", base)) | set(git("ls-files", "--others", "--exclude-standard"))):
         if not f.startswith(SUYO): r.append(f"{f}: you cannot create or change this file. Delete it, or put it back with git show {base[:8]}:{f}")
     conocidos = numeros_del_prototipo()
     for f in [*sorted((RAIZ / "rust/nucleo/wgsl").glob("*")), *sorted((RAIZ / "rust/arbol/src").glob("**/*.rs"))]:
@@ -55,7 +55,7 @@ def arbol(semilla):
 
 
 def main(a):
-    op = {"--grafica": "intel", "--semilla": "", "--veces": "2"}; piezas_, i = [], 0; audita = "--sin-auditoria" not in a; a = [x for x in a if x != "--sin-auditoria"]
+    op = {"--grafica": "intel", "--semilla": "", "--veces": "2"}; piezas_, i = [], 0; audita = "--sin-auditoria" not in a; en_git = "--sin-git" not in a; a = [x for x in a if x not in ("--sin-auditoria", "--sin-git")]
     if a[:1] == ["--plantilla"]:
         with contextlib.redirect_stdout(io.StringIO()): import piezas
         q = a[1] if a[1].endswith(".wgsl") else a[1] + ".wgsl"
@@ -64,6 +64,8 @@ def main(a):
     while i < len(a):
         if a[i] in op: op[a[i]] = a[i + 1]; i += 2
         else: piezas_.append(a[i] if a[i] == "arbol" or a[i].endswith(".wgsl") else a[i] + ".wgsl"); i += 1
+    A = auditoria(en_git=en_git) if audita else []            # antes de cargar nada: un archivo ajeno puede tapar un modulo
+    if any(x.split(":")[0].endswith(".py") for x in A): print("AUDIT, fix this first:\n" + "\n".join(A[:12])); return 1
     import dif, piezas
     if mal := [p for p in piezas_ if p not in piezas.ORDEN and p != "arbol"]: print("Unknown piece:", *mal, "\nPieces:", ", ".join([*piezas.ORDEN, "arbol"])); return 2
     S = [int(op["--semilla"])] if op["--semilla"] else [int.from_bytes(os.urandom(4), "little") for _ in range(int(op["--veces"]))]      # datos nuevos en cada pase: no hay nada que aprenderse
@@ -77,7 +79,6 @@ def main(a):
             if e: e += f"\n(to repeat this case: --semilla {s})"; break
         bien += not e; falta = "does not exist yet" in e; print(f"{p:22s} {'to do' if falta else 'FAILS' if e else 'pass'}  {time.time() - t:.1f} s", flush=True)
         if e and not falta and not primero: primero = f"\nFirst failure, {p}:\n{e}"
-    A = auditoria() if audita else []
     if A: print(f"\nAUDIT: {len(A)} problems\n" + "\n".join(A[:12]))
     if primero: print(primero)
     print(f"{bien} of {len(todas)} pieces pass" + (f", {len(A)} audit problems" if A else "")); return int(bien < len(todas) or bool(A))

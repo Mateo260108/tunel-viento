@@ -4,7 +4,7 @@ Los datos salen de una simulacion pequena del prototipo (pieza, angulo, posicion
 cambia el propio prototipo cuando sus entradas se mueven en el ultimo decimal, mas el redondeo de la grafica. Los mensajes van en ingles simple: los lee Qwen4."""
 import atexit, importlib.util, os, pathlib, re, shutil, subprocess, sys
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
-os.environ["CUDA_VISIBLE_DEVICES"] = "-1"; os.environ.setdefault("WARP_CACHE_PATH", str(RAIZ / ".tmp/warp"))
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"; os.environ.setdefault("WARP_CACHE_PATH", str(RAIZ / ".tmp/warp")); os.environ.setdefault("CARGO_TARGET_DIR", str(RAIZ / "target"))
 sys.path[:0] = [str(RAIZ), str(RAIZ / "herramientas"), str(RAIZ / "prototipo")]
 import numpy as np
 import warp as wp
@@ -63,10 +63,10 @@ def plantilla(k, salen):
 
 # --- la grafica
 def programa():
-    from rust import cargo
+    from rust import cargo, destino
     r = cargo("build", "-q", "--release", "--offline", "-p", "corre", cwd=RAIZ, capture_output=True, text=True, encoding="utf-8")
     if r.returncode: raise SystemExit("cannot build rust/corre (it is not your file):\n" + r.stderr[-1500:])
-    return RAIZ / "target/release/corre.exe"
+    return destino() / "release/corre.exe"
 
 
 def fuente(nombre, vistos=None):

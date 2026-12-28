@@ -17,6 +17,9 @@ def entorno():
     return os.environ | {"RUSTUP_HOME": str(RUST / "rustup"), "CARGO_HOME": str(RUST / "cargo"), "PATH": f"{PUENTE.parent};{RUST / 'cargo/bin'};{os.environ['PATH']}"}
 
 
+def destino(): return pathlib.Path(os.environ.get("CARGO_TARGET_DIR") or CASA / "target")      # donde deja lo compilado: en la copia de delegar.py, en la carpeta de siempre (.rust/cargo/config.toml)
+
+
 def cargo(*a, cwd=RAIZ, **k):
     if not PUENTE.exists():
         PUENTE.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(PROPIOS / "dlltool.exe", PUENTE.parent)

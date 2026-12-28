@@ -3,14 +3,13 @@ import os, struct, subprocess
 import numpy as np, pytest, warp as wp
 from corte import soldar
 from glb import leer
-from rust import CASA, cargo
-RAIZ = CASA.__class__(__file__).resolve().parents[1]
+from rust import cargo, destino
 
 
 @pytest.fixture(scope="session")
 def programa():
     r = cargo("build", "-q", "--release", "-p", "arbol", "--example", "consulta", capture_output=True, text=True, encoding="utf-8"); assert r.returncode == 0, r.stderr[-3000:]
-    return RAIZ / "target/release/examples/consulta.exe"
+    return destino() / "release/examples/consulta.exe"
 
 
 def pide(programa, d, v, f, q, nw=None):
