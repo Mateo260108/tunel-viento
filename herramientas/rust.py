@@ -14,7 +14,8 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 
 
 def entorno():
-    return os.environ | {"RUSTUP_HOME": str(RUST / "rustup"), "CARGO_HOME": str(RUST / "cargo"), "PATH": f"{PUENTE.parent};{RUST / 'cargo/bin'};{os.environ['PATH']}"}
+    zig = {} if RAIZ == CASA else {k: str(RAIZ / ".tmp/zig") for k in ("ZIG_GLOBAL_CACHE_DIR", "ZIG_LOCAL_CACHE_DIR")}      # la rama de Qwen4 no puede escribir fuera de su carpeta
+    return os.environ | zig | {"RUSTUP_HOME": str(RUST / "rustup"), "CARGO_HOME": str(RUST / "cargo"), "PATH": f"{PUENTE.parent};{RUST / 'cargo/bin'};{os.environ['PATH']}"}
 
 
 def destino(): return pathlib.Path(os.environ.get("CARGO_TARGET_DIR") or CASA / "target")      # donde deja lo compilado: en la copia de delegar.py, en la carpeta de siempre (.rust/cargo/config.toml)
