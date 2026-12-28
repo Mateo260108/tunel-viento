@@ -1,0 +1,10 @@
+[package]
+name = "corre"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "Lanza un núcleo WGSL suelto sobre unos búferes de archivo: lo usa el árbitro para compararlo con el prototipo"
+
+[dependencies]
+wgpu = "31"
+pollster = "1"

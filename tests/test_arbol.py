@@ -1,5 +1,5 @@
 """El arbol de triangulos en Rust contra las preguntas de Warp, que usa el prototipo, y contra cuentas exactas."""
-import struct, subprocess
+import os, struct, subprocess
 import numpy as np, pytest, warp as wp
 from corte import soldar
 from glb import leer
@@ -26,7 +26,7 @@ def warp_dice(m: wp.uint64, p: wp.array(dtype=wp.vec3), t: wp.array(dtype=wp.vec
 
 
 def preguntas(v, n, sem=0, L=30.0):
-    g = np.random.default_rng(sem); lo, hi = v.min(0) - 15, v.max(0) + 15; t = g.standard_normal((n, 3)); return np.c_[g.uniform(lo, hi, (n, 3)), t / np.linalg.norm(t, axis=1)[:, None], np.full(n, L)]
+    g = np.random.default_rng([sem, int(os.environ.get("TUNEL_SEMILLA", "0"))]); lo, hi = v.min(0) - 15, v.max(0) + 15; t = g.standard_normal((n, 3)); return np.c_[g.uniform(lo, hi, (n, 3)), t / np.linalg.norm(t, axis=1)[:, None], np.full(n, L)]
 
 
 def en_cara(v, f, p, c): a, b, d = (v[f[c, k]] for k in range(3)); n = np.cross(b - a, d - a); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-30)[:, None]; return np.abs(((p - a) * n).sum(1))
