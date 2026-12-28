@@ -138,6 +138,11 @@ def suaviza_pared(lista: wp.array(dtype=wp.vec3i), N: wp.array(dtype=wp.vec4),
                 vsum += weight * wp.vec3(wa[0], wa[1], wa[2])
                 csum += weight * wa[3]
 
+    if wsum <= float(0.0):   # celda tapada por una malla mas fina: no tiene vecinas, ni ella misma
+        S[b] = wp.vec4(0.0, 0.0, 0.0, 0.0)
+        roce[b] = 0.0
+        return
+
     vsum = vsum / wsum
     csum = csum / wsum
 

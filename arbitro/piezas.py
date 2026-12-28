@@ -55,6 +55,7 @@ class Datos:
             for v in range(8):                  # si la simulacion se descontrola (aire revuelto y malla gruesa), otra
                 rng = np.random.default_rng([s.semilla, sum(map(ord, cual)), v]); s.d[cual] = captura(lambda: escena(cual, rng), int(rng.integers(6, 14)), {q[1] for q in NUCLEOS.values() if cual in q[3]}, rng)
                 if all(np.isfinite(x.numpy()).all() and np.abs(x.numpy()).max(initial=0) < 1e6 for _, _, V in s.d[cual].values() for x in V if hasattr(x, "numpy")): break
+            else: raise RuntimeError(f"ninguna simulacion de la escena {cual} sale bien (semilla {s.semilla}): es un fallo del examen o del prototipo, no de la pieza")
         if nombre not in s.d[cual]: raise RuntimeError(f"la escena {cual} no usa {nombre}")
         return s.d[cual][nombre]
 

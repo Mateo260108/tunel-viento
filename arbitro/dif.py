@@ -159,8 +159,14 @@ def revuelve(k, vals, rng):
     if n == "turbia": q["G"].assign(np.exp(rng.uniform(-3, 5, q["G"].numpy().shape)).astype(np.float32))
     if n in AGUJEROS:
         b = q["bid"].numpy().copy(); w = b == -1; b[w & (rng.random(b.shape) < 0.06)] = -2; b[w & (b == -1) & (rng.random(b.shape) < 0.03)] = -5; q["bid"].assign(b)
-        if "lista" in q: l = q["lista"].numpy().copy(); w = rng.random(len(l)) < 0.15; l[w] = np.stack([rng.choice([0, 1, s // 2, max(s - 2, 0), s - 1], w.sum()) for s in b.shape], 1) if w.any() else l[w]; q["lista"].assign(l)
+        if "lista" in q: l = q["lista"].numpy().copy(); w = rng.random(len(l)) < 0.15; l[w] = np.stack([rng.choice([0, min(1, s - 1), s // 2, max(s - 2, 0), s - 1], w.sum()) for s in b.shape], 1) if w.any() else l[w]; q["lista"].assign(l)
     return r
+
+
+def tapada(T, dim, inputs):
+    """si es una orden sobre la pared de una malla gruesa que la fina tapa casi entera: ahi todo da cero y el caso no prueba nada. Las celdas tapadas las pone `revuelve`"""
+    if isinstance(dim, tuple) or not hasattr(T, "_paso"): return False
+    return any(N.nb == dim and any(x is N.lista or x is N.S for x in inputs) and (N.bid.numpy()[tuple(N.lista.numpy()[:N.nb].T)] >= 0).mean() < 0.5 for N in T.N)
 
 
 def captura(monta, pasos, quiero, rng):
@@ -168,7 +174,7 @@ def captura(monta, pasos, quiero, rng):
     vistas, r, lanzar = {}, {}, wp.launch
     def espia(kernel, dim, inputs=(), *a, **k):
         n = getattr(kernel, "key", "").split(".")[-1]
-        if n in quiero and T:
+        if n in quiero and T and not tapada(T, dim, inputs):
             vistas[n] = vistas.get(n, 0) + 1
             if (vistas[n] > 2 or n == "promedia") and rng.random() < 1 / max(1, vistas[n] - 2): r[n] = (kernel, dim, revuelve(kernel, inputs, rng))      # las dos primeras no valen: aun no hay nada medido. Las demas, con la misma probabilidad
         return lanzar(kernel, dim, inputs, *a, **k)

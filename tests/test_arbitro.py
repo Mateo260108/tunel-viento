@@ -55,3 +55,14 @@ def test_no_hacer_nada_nunca_pasa(monkeypatch):
     monkeypatch.setattr(dif, "fuente", lambda *a: ""); monkeypatch.setattr(dif, "lanza", lambda t, bufs, *a: [x for x, sale in bufs if sale]); D = piezas.Datos(31)
     for p in piezas.ORDEN:
         with pytest.raises(dif.Mal): piezas.examina(p, 31, D, "", "")
+
+
+@pytest.mark.parametrize("s", [22, 41])
+def test_el_prototipo_no_saca_valores_sin_sentido(s):
+    """las celdas tapadas por la malla fina dividian entre cero: Warp y la grafica no hacen lo mismo con eso, y la traduccion fiel suspendia. Con la semilla 22 no salia bien ninguna escena"""
+    D = piezas.Datos(s)
+    for p, (_, n, salen, escenas) in piezas.NUCLEOS.items():
+        for e in escenas:
+            k, dim, V = D[e, n]; V = [dif.copia(v) for v in V]; q = dict(zip((a for a, _ in dif.firma(k)), V)); dif.wp.launch(k, dim=dim, inputs=V, device="cpu")
+            if "lista" in q and "bid" in q: l = q["lista"].numpy(); assert ((l >= 0) & (l < np.array(q["bid"].shape))).all(), (p, e)
+            for a in salen: assert np.isfinite(q[a].numpy()).all(), (p, e, a)

@@ -16,3 +16,6 @@
 - Que las piezas encajen entre sí: cada una se examina suelta. Unirlas en Rust es de Claude.
 - Que el prototipo esté bien: una traducción exacta copia también sus fallos.
 - **Sin probar con el modelo encendido.** El alerón que hizo solo otro modelo local (GPT-OSS 20B) salió mal; Qwen4 no se ha medido en una tarea larga como esta. Mirar las primeras piezas antes de dejarle varias noches.
+
+## Celdas tapadas (28-12-2026)
+Con mallas anidadas, casi todas las celdas de pared de la gruesa quedan tapadas por la fina, y `suaviza_pared` dividía ahí entre cero. Warp y la gráfica no tratan igual ese resultado, y por eso la traducción fiel de Qwen4 suspendía. Ahora esas celdas dan cero. El aire y las celdas activas salen idénticos bit a bit, así que ningún resultado anterior cambia. En el examen, 7 de cada 8 escenas de ala se descartaban por esto; ahora ninguna.
