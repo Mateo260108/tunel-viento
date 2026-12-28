@@ -15,6 +15,4 @@ Cerrada a petición de Mateo (27-12-2026, 21:35), a mitad del punto 1 de «Sigui
 1. `python herramientas/turno.py sim python prototipo/subida.py --medida 1 --perfil 1`: velocidad y turbulencia a cada altura frente a la referencia. La opción está escrita y sin estrenar: quedó en la cola y no llegó a empezar.
 2. Con eso, arreglar la segunda causa y repetir `subida.py` y `placa.py --medida 1` (`--gira 0` y `15`). Solo si aprueban las dos, `medida=1` en `receta.py`.
 3. Cilindro: mirar la capa celda a celda antes de tocar nada. Después, 4412 completo, máximo, esfera, gota y efecto suelo.
-**Preguntas para el usuario:**
-- Tu checkpoint del 4412 (`BASE.md`) usa 0,87 y 1,24 a 4 y 8 grados, que son de un perfil con el canto de salida abierto y todo turbulento. Con nuestra pieza, que acaba en filo, y la transición donde toca, un simulador correcto da 0,05, 0,45, 0,91 y 1,23.
-  Mientras no digas otra cosa, pongo la etiqueta solo si cumple estos, y publico los dos.
+**Preguntas para el usuario:** ninguna. La del checkpoint del 4412 está resuelta (`BASE.md`).
