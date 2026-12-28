@@ -15,6 +15,15 @@ VETADO = {r"\bunsafe\b": "unsafe", r"std::(fs|env|process|net|time)": "files, en
 SOBRA = re.compile(r"\b(TODO|FIXME|placeholder|dummy|not implemented|unimplemented!|todo!)", re.I)
 
 
+@contextlib.contextmanager
+def callado():
+    """sin los avisos de Warp al cargar, que taparian lo importante; los errores de Python si salen"""
+    sys.stderr.flush(); viejo = os.dup(2); nada = os.open(os.devnull, os.O_WRONLY); os.dup2(nada, 2)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()): yield
+    finally: os.dup2(viejo, 2); os.close(viejo); os.close(nada)
+
+
 def cifras(s): return len(re.sub(r"[eE].*", "", s).replace(".", "").strip("0"))
 
 
@@ -57,23 +66,25 @@ def arbol(semilla):
 def main(a):
     op = {"--grafica": "intel", "--semilla": "", "--veces": "2"}; piezas_, i = [], 0; audita = "--sin-auditoria" not in a; en_git = "--sin-git" not in a; a = [x for x in a if x not in ("--sin-auditoria", "--sin-git")]
     if a[:1] == ["--plantilla"]:
-        with contextlib.redirect_stdout(io.StringIO()): import piezas
+        with callado(): import piezas
         q = a[1] if a[1].endswith(".wgsl") else a[1] + ".wgsl"
         if q not in piezas.ORDEN: print("Pieces:", ", ".join(piezas.ORDEN)); return 2
-        print(piezas.cabecera(q)); return 0
+        with callado(): h = piezas.cabecera(q)
+        print(h); return 0
     while i < len(a):
         if a[i] in op: op[a[i]] = a[i + 1]; i += 2
         else: piezas_.append(a[i] if a[i] == "arbol" or a[i].endswith(".wgsl") else a[i] + ".wgsl"); i += 1
     A = auditoria(en_git=en_git) if audita else []            # antes de cargar nada: un archivo ajeno puede tapar un modulo
     if any(x.split(":")[0].endswith(".py") for x in A): print("AUDIT, fix this first:\n" + "\n".join(A[:12])); return 1
-    import dif, piezas
+    with callado(): import dif, piezas
     if mal := [p for p in piezas_ if p not in piezas.ORDEN and p != "arbol"]: print("Unknown piece:", *mal, "\nPieces:", ", ".join([*piezas.ORDEN, "arbol"])); return 2
     S = [int(op["--semilla"])] if op["--semilla"] else [int.from_bytes(os.urandom(4), "little") for _ in range(int(op["--veces"]))]      # datos nuevos en cada pase: no hay nada que aprenderse
     exe = dif.programa(); D = {s: piezas.Datos(s) for s in S}; todas = piezas_ or [*piezas.ORDEN, "arbol"]; bien = 0; primero = ""
     for p in todas:
         t = time.time(); e = ""
         for s in S:
-            try: e = arbol(s % 10 ** 6) if p == "arbol" else piezas.examina(p, s, D[s], op["--grafica"], exe) or ""
+            try:
+                with callado(): e = arbol(s % 10 ** 6) if p == "arbol" else piezas.examina(p, s, D[s], op["--grafica"], exe) or ""
             except dif.Mal as x: e = str(x)
             except subprocess.TimeoutExpired: e = "too slow or blocked: stopped by the time limit"
             if e: e += f"\n(to repeat this case: --semilla {s})"; break

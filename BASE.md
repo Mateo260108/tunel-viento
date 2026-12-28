@@ -5,6 +5,7 @@
 - La receta se arregla primero en `prototipo/` (Python y Warp) y, cuando apruebe, se pasa a Rust con wgpu. Nada de traducir una receta que suspende.
 - **Una sola receta para todo:** `prototipo/receta.py`, de donde la leen todos los exámenes con `--ley 4`. Las leyes 3 y 0 quedan solo para comparar.
 - Qwen4 escribe el código y Claude lo guía (la ficha, «Cómo»). Qwen4 y el simulador, siempre con `herramientas/turno.py`.
+- **Dos ramas (Mateo, 28-12-2026):** `main`, la física y las decisiones; `qwen`, Qwen4 solo, traduciendo el prototipo a WGSL y Rust con el árbitro de `arbitro/`. Cómo se arranca, se repasa y se trae lo bueno: `notas/qwen.md`.
 - **Referencias y límites fijados** en `banco/criterios.py`, explicados en `notas/criterios.md`. El 4412 se compara con el NACA TN 1945 a Re = 800 000 (0,01, 0,37, 0,74 y 1,01 a -4, 0, 4 y 8 grados), no con la recta de Abbott.
 - **Capa límite: ley 4** (`notas/capa-limite.md`; leerla antes de tocar la pared). Se depura con la placa plana y, cuando sube la presión, con la gota (`subida.py`); nunca con el 4412. Con nuestra pieza, que acaba en filo, NeuralFoil da 0,91 y 1,23 a 4 y 8 grados (0,80 y 1,13 todo turbulento): no se ajusta nada para acercarse al ensayo.
 - **4412, decisión de Mateo (27-12-2026, 20:03):** «Haz un checkpoint en el límite normal o aceptable, y luego sigue probando. Si ves que la cosa no mejora de ahí, ciérralo». Cómo se aplica:
@@ -42,6 +43,6 @@
 - `prototipo/desprende.py` capa límite por rebanadas con las presiones del túnel (Thwaites, Michel, Head) · `diagnostico.py`, `simetria.py`, `prueba_anidado.py` controles
 - `prototipo/cierre_neuralfoil.py` las ecuaciones de la capa sin túnel · `rival_neuralfoil.py` · `pieza.py` mide una pieza suelta (hoy hay que decirle `--ala`)
 - `banco/` código nuevo del examen: `criterios.py` (casos y límites), `nota.py` (`nota`, `tabla`) · `encargos/` encargos a Qwen4 · `tests/` (en el procesador; `TUNEL_GPU=1` para la gráfica)
-- `rust/malla` (leer GLB y STL), `rust/nota` (nota del examen) y `rust/arbol` (punto más cercano, rayo, dentro o fuera; ver `UPDATE.md`); workspace en la raíz
+- `rust/malla` (leer GLB y STL), `rust/nota` (nota del examen), `rust/corre` (lanza un núcleo WGSL suelto) y `rust/nucleo/wgsl` (los núcleos traducidos); `rust/arbol`, por hacer en la rama `qwen`; workspace en la raíz
 - `resultados/` salidas del prototipo: `examen.txt`, `canto.txt`, `cilindro.txt`, `suelo.txt`, `finura.txt`, `openfoam-*.txt`
 - `notas/ideal.md` diagnóstico y fuentes · `notas/prototipo/` notas de cuando vivía en `blender-2-0`; sus rutas `tunel/…` son ahora `prototipo/…` y `resultados/…`. Lo aprendido, al final de `tunel.md`
