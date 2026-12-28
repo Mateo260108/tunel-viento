@@ -11,4 +11,4 @@ los tests de Couette, Poiseuille y Taylor-Green y, si hace falta, el paso AA. An
 **Rehacer la instalación:** `rustup-init` de static.rust-lang.org con `RUSTUP_HOME` y `CARGO_HOME` en `.rust/`, `--no-modify-path`, perfil mínimo.
 **Memoria:** Enlace máximo por búfer: 1 GB en la Intel y 2 GB en la NVIDIA, así que una malla grande
   va repartida en varios.
-**Geometría** (`rust/arbol`, encargo `encargos/arbol.md`): punto más cercano, rayo y dentro o fuera, en 64 bits. Warp, en 32, da de más la distancia en triángulos muy alargados: hasta 0,16 mm en el cilindro de 30 mm (el 5 % de los puntos pasa de 0,002 mm) y 0,01 mm en el ala. Al comparar con el prototipo, contar con ello.
+**Geometría** (`rust/arbol`, encargo `encargos/arbol.md`): punto más cercano, rayo y dentro o fuera, en 64 bits. Warp, en 32, da de más la distancia en triángulos muy alargados: hasta 0,16 mm en el cilindro de 30 mm (el 5 % de los puntos pasa de 0,002 mm) y 0,01 mm en el ala. Al comparar con el prototipo, contar con ello. Las vueltas usan el dipolo a partir de 6 radios: con 3, 0,023-0,025 de error en una esfera de 80.000 caras; con 6, 0,006 (medido por Qwen4; lo de 3, repetido por Claude).

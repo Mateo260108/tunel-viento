@@ -10,8 +10,8 @@ Cerrada a petición de Mateo (27-12-2026, 21:35), a mitad del punto 1 de «Sigui
 **Pendiente o con fallos:**
 - Segunda causa del exceso de roce, sin identificar: la velocidad que llega al punto de referencia ya es demasiado alta (final de `notas/capa-limite.md`).
 - **Cilindro: 0,370 de 1,2.** El criterio de Owen y Klanfer (`RE_BURBUJA`) no ha cambiado nada; causa sin comprobar.
-- `rust/arbol` (geometría de la malla en Rust), por hacer: ahora es de la rama `qwen`. El encargo del 27-12 no podía aprobarse, porque el test buscaba el programa donde no estaba; arreglado. Hasta que se haga, `test_arbol.py` falla.
-**Siguiente:** (antes, si Qwen4 ha trabajado: `python herramientas/revisa_qwen.py`)
+- **Rust:** Qwen4 terminó su plan el 28-12 y ya está en `main` (`notas/qwen.md`). Falta traducir lo que prepara la malla (`enlaces`, `tapa`, `cerca`, `pegadas`…) y unir las piezas en un programa.
+**Siguiente:**
 1. `python herramientas/turno.py sim python prototipo/subida.py --medida 1 --perfil 1`: velocidad y turbulencia a cada altura frente a la referencia. La opción está escrita y sin estrenar: quedó en la cola y no llegó a empezar.
 2. Con eso, arreglar la segunda causa y repetir `subida.py` y `placa.py --medida 1` (`--gira 0` y `15`). Solo si aprueban las dos, `medida=1` en `receta.py`.
 3. Cilindro: mirar la capa celda a celda antes de tocar nada. Después, 4412 completo, máximo, esfera, gota y efecto suelo.

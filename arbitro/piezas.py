@@ -18,9 +18,9 @@ NUCLEOS = {
     "avanza_capa.wgsl": ("fina", "avanza_capa", ["E2"], ["ala", "bola"]), "reparte.wgsl": ("reparte", "reparte", ["roce", "G"], ["ala", "bola"]), "ley_medida.wgsl": ("ley_medida", "ley_medida", ["roce"], ["ala_medida"]),
     "transporta.wgsl": ("sa_transporte", "transporta", ["cn"], ["ala", "bola"]), "promedia.wgsl": ("anidado", "promedia", ["g"], ["ala"]),
     "al_grueso.wgsl": ("anidado", "al_grueso", ["hc", "xc", "uc"], ["ala"]), "al_fino.wgsl": ("anidado", "al_fino", ["hf", "xf", "uf"], ["ala"]),
-    "paso0.wgsl": ("lbm", "paso", ["h", "F", "M"], ["bola0"]), "paso.wgsl": ("lbm", "paso", ["h", "F", "M", "uc"], ["ala", "bola"])}
-ORDEN = ["turbia.wgsl", "lee_pared.wgsl", "sa.wgsl", "suaviza_pared.wgsl", "presion_pared.wgsl", "velocidad_borde.wgsl", "cierres.wgsl", "avanza_capa.wgsl", "roce.wgsl", "reparte.wgsl", "ley_medida.wgsl", "transporta.wgsl", "promedia.wgsl", "al_grueso.wgsl", "al_fino.wgsl", "paso0.wgsl", "paso.wgsl"]
-HECHAS = ("turbia.wgsl", "lee_pared.wgsl", "sa.wgsl")      # de ejemplo
+    "paso.wgsl": ("lbm", "paso", ["h", "F", "M", "uc"], ["ala", "bola", "bola0"])}
+ORDEN = ["turbia.wgsl", "lee_pared.wgsl", "sa.wgsl", "suaviza_pared.wgsl", "presion_pared.wgsl", "velocidad_borde.wgsl", "cierres.wgsl", "avanza_capa.wgsl", "roce.wgsl", "reparte.wgsl", "ley_medida.wgsl", "transporta.wgsl", "promedia.wgsl", "al_grueso.wgsl", "al_fino.wgsl", "paso.wgsl"]
+HECHAS = ORDEN      # las que estan en main
 
 
 def escena(cual, rng):

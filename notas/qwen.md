@@ -15,7 +15,12 @@
 ## Lo que esto no garantiza
 - Que las piezas encajen entre sí: cada una se examina suelta. Unirlas en Rust es de Claude.
 - Que el prototipo esté bien: una traducción exacta copia también sus fallos.
-- **Sin probar con el modelo encendido.** El alerón que hizo solo otro modelo local (GPT-OSS 20B) salió mal; Qwen4 no se ha medido en una tarea larga como esta. Mirar las primeras piezas antes de dejarle varias noches.
+- **Las leyes de pared 1, 2 y 3 de `paso` no se examinan:** ninguna receta las usa.
 
 ## Celdas tapadas (28-12-2026)
-Con mallas anidadas, casi todas las celdas de pared de la gruesa quedan tapadas por la fina, y `suaviza_pared` dividía ahí entre cero. Warp y la gráfica no tratan igual ese resultado, y por eso la traducción fiel de Qwen4 suspendía. Ahora esas celdas dan cero. El aire y las celdas activas salen idénticos bit a bit, así que ningún resultado anterior cambia. En el examen, 7 de cada 8 escenas de ala se descartaban por esto; ahora ninguna.
+Con mallas anidadas, casi todas las celdas de pared de la gruesa quedan tapadas por la fina, y `suaviza_pared` dividía ahí entre cero. Warp y la gráfica no tratan igual ese resultado, y por eso la traducción fiel de Qwen4 suspendía. Ahora esas celdas dan cero. El aire y las celdas activas salen idénticos bit a bit, así que ningún resultado anterior cambia. En el examen, 27 de 32 escenas de ala (4 semillas) se descartaban por esto; ahora ninguna.
+
+## Primera tanda (28-12-2026, de 16:47 a 20:41): las 18 piezas
+En unas cuatro horas, con dos paradas por arreglos nuestros. Claude ha leído enteras las que han pasado a `main`: fieles línea a línea, sin constantes cambiadas ni casos especiales para aprobar. Pasan 5 tandas de datos nuevos en la Intel y 2 en la NVIDIA. `paso0` no se ha traído: `paso` ya cubre ese caso.
+- **Encontró dos errores nuestros:** la división entre cero de `suaviza_pared` y un encargo imposible (`arbol` con 3 radios no aprueba su propio test: 0,023 de error con 0,02 permitido). Los dos los documentó con medidas en vez de esquivarlos.
+- **Para la próxima:** en `op_de`, `ey_de` y `ez_de` (`lbm.wgsl`) busca la dirección con un bucle; al unir las piezas, medir si conviene una tabla.

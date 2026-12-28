@@ -43,6 +43,6 @@
 - `prototipo/desprende.py` capa límite por rebanadas con las presiones del túnel (Thwaites, Michel, Head) · `diagnostico.py`, `simetria.py`, `prueba_anidado.py` controles
 - `prototipo/cierre_neuralfoil.py` las ecuaciones de la capa sin túnel · `rival_neuralfoil.py` · `pieza.py` mide una pieza suelta (hoy hay que decirle `--ala`)
 - `banco/` código nuevo del examen: `criterios.py` (casos y límites), `nota.py` (`nota`, `tabla`) · `encargos/` encargos a Qwen4 · `tests/` (en el procesador; `TUNEL_GPU=1` para la gráfica)
-- `rust/malla` (leer GLB y STL), `rust/nota` (nota del examen), `rust/corre` (lanza un núcleo WGSL suelto) y `rust/nucleo/wgsl` (los núcleos traducidos); `rust/arbol`, por hacer en la rama `qwen`; workspace en la raíz
+- `rust/malla` (leer GLB y STL), `rust/nota` (nota del examen), `rust/corre` (lanza un núcleo WGSL suelto), `rust/nucleo/wgsl` (los núcleos traducidos) y `rust/arbol` (punto más cercano, rayo, dentro o fuera); workspace en la raíz
 - `resultados/` salidas del prototipo: `examen.txt`, `canto.txt`, `cilindro.txt`, `suelo.txt`, `finura.txt`, `openfoam-*.txt`
 - `notas/ideal.md` diagnóstico y fuentes · `notas/prototipo/` notas de cuando vivía en `blender-2-0`; sus rutas `tunel/…` son ahora `prototipo/…` y `resultados/…`. Lo aprendido, al final de `tunel.md`
