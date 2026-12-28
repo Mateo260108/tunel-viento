@@ -24,6 +24,12 @@ def test_caza_los_errores(todo, tmp_path, monkeypatch, que):
     with pytest.raises(dif.Mal): pasa(todo, "lee_pared.wgsl")
 
 
+def test_dice_que_error_de_compilacion_hay(todo, tmp_path, monkeypatch):
+    """sin la linea y la causa, Qwen4 se pone a investigar el lanzador en vez de corregir su error"""
+    (tmp_path / "lee_pared.wgsl").write_text(BUENO.replace("if (bid[e] == -2) {", "if (bid[e] == -2 or bid[e] == -6) {"), "utf-8"); monkeypatch.setattr(dif, "WGSL", tmp_path)
+    with pytest.raises(dif.Mal, match=r'found "or"[\s\S]*:31:'): pasa(todo, "lee_pared.wgsl")
+
+
 def test_datos_distintos_en_cada_semilla(todo):
     _, D = todo; a, b = (D[s]["ala", "lee_pared"][2][2].numpy() for s in (11, 12)); assert a.shape != b.shape or np.abs(a - b).max() > 1e-3
 

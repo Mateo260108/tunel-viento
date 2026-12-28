@@ -6,11 +6,19 @@ use wgpu::util::DeviceExt;
 
 fn fallo(codigo: i32, texto: impl std::fmt::Display) -> ! { println!("{texto}"); std::process::exit(codigo) }
 
+/// Compila el WGSL aparte, antes de usarlo: wgpu solo dice que hay un error, y esto dice cuál y en qué línea.
+fn revisa(fuente: &str) {
+    use wgpu::naga::{front::wgsl, valid::{Capabilities, ValidationFlags, Validator}};
+    let m = wgsl::parse_str(fuente).unwrap_or_else(|e| fallo(4, format!("WGSL ERROR (the code does not compile):\n{}", e.emit_to_string(fuente))));
+    if let Err(e) = Validator::new(ValidationFlags::all(), Capabilities::all()).validate(&m) { fallo(4, format!("WGSL ERROR (the types or the names are wrong):\n{}", e.emit_to_string(fuente))) }
+}
+
 fn main() {
     let ruta = std::env::args().nth(1).unwrap_or_else(|| fallo(2, "falta la orden"));
     let orden = std::fs::read_to_string(&ruta).unwrap_or_else(|e| fallo(2, format!("{ruta}: {e}")));
     let l: Vec<&str> = orden.lines().filter(|l| !l.trim().is_empty()).collect();
     let fuente = std::fs::read_to_string(l[0]).unwrap_or_else(|e| fallo(2, format!("{}: {e}", l[0])));
+    revisa(&fuente);
     let g: Vec<u32> = l[2].split_whitespace().map(|x| x.parse().unwrap()).collect();
     let b: Vec<(u32, bool, String)> = l[3..].iter().map(|l| { let mut p = l.splitn(3, ' '); (p.next().unwrap().parse().unwrap(), p.next() == Some("rw"), p.next().unwrap().to_string()) }).collect();
 
