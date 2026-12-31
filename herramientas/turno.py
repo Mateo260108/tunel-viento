@@ -11,7 +11,7 @@ import msvcrt, os, pathlib, subprocess, sys, time
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 CERROJO = RAIZ / ".gpu.turno"
-DELEGAR = RAIZ.parent / "Claude/modo-a-fondo/local/delegar.py"
+DELEGAR = RAIZ.parent / "Claude/modo-qwen/harness/delegar.py"
 LIBRE_QWEN = 14500          # lo que pide delegar.py
 LEJOS = 1 << 30             # el byte que se bloquea: lejos del texto, para que se pueda leer de quién es el turno
 

@@ -1,0 +1,17 @@
+# OpenFOAM v2606, NACA 4412, Re 800 000, malla ajustada a la pared (cfd/perfil_ajustado.py). 31-12-2026
+# Regla escrita antes de medir:
+# QUE SIMULADOR SE USA (escrito el 2026-12-31 a las 18:35, antes de medir OpenFOAM con malla ajustada)
+# Cuatro medidas: sustentacion del NACA 4412 a -4, 0, 4 y 8 grados, Re 800 000 (NACA TN 1945): 0,01 y 0,37 (+-0,05), 0,74 y 1,01 (+-5 %). Son las de tunel-viento/banco/criterios.py, sin cambiarlas.
+# Se publica tambien el «nivel normal» que acepto el autor el 27/28-12 para nuestra pieza en filo: 0,05 y 0,45 (+-0,05), 0,91 y 1,23 (+-5 %). Y la resistencia a 0, 4 y 8: 0,0080, 0,0084 y 0,0132 (+-15 %).
+# Tunel propio, ultima receta medida (tunel-viento/UPDATE.md): 0,046 0,497 0,944 1,359; resistencia 0,0059 0,0062 0,0087. Unos 46 s por angulo con la NVIDIA entera para el.
+# OpenFOAM: una sola configuracion para los cuatro angulos. Se prueban dos, todo turbulento (SST) y con transicion (SSTLM), y se publican las dos.
+# Decision: gana el que apruebe mas de las 4. Con empate, el que tenga menos error medio en sustentacion y resistencia. Con empate tambien ahi, el mas rapido. Si OpenFOAM gana, se usa OpenFOAM.
+# Si ninguno aprueba las cuatro se dice, y se usa el ganador sabiendo su error.
+sst +4: Cl=+0.8266 (de +0.8266 a +0.8266) Cd=0.01479  y+ [('0.90512382', '0.41017776')]  3000 iteraciones, 331 s
+sst +0: Cl=+0.4101 (de +0.4101 a +0.4101) Cd=0.01197  y+ [('0.7900909', '0.40984584')]  3000 iteraciones, 334 s
+sst -4: Cl=-0.0152 (de -0.0152 a -0.0152) Cd=0.01170  y+ [('1.1073904', '0.41521705')]  3000 iteraciones, 335 s
+sst +8: Cl=+1.2087 (de +1.2087 a +1.2087) Cd=0.02052  y+ [('1.2109421', '0.41355574')]  3000 iteraciones, 364 s
+lm +0: Cl=+0.4670 (de +0.4663 a +0.4677) Cd=0.00624  y+ [('0.77001051', '0.25100161')]  3000 iteraciones, 579 s
+lm -4: Cl=+0.0269 (de +0.0264 a +0.0275) Cd=0.00855  y+ [('1.0876618', '0.33287246')]  3000 iteraciones, 580 s
+lm +4: Cl=+0.8684 (de +0.8654 a +0.8725) Cd=0.00933  y+ [('0.91949905', '0.29804346')]  3000 iteraciones, 499 s
+lm +8: Cl=+1.2765 (de +1.2765 a +1.2765) Cd=0.01443  y+ [('1.2361017', '0.31147292')]  3000 iteraciones, 503 s
