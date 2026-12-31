@@ -113,3 +113,9 @@ Avisos para quien lo clone:
 ## Una norma que conviene mantener
 
 Los límites se escriben **antes** de medir, y no se ajusta ningún número para que una prueba salga bien. Lo que suspende se publica suspendido.
+
+## Licencia
+
+MIT (`LICENSE`): puedes usarlo, cambiarlo y publicarlo si mantienes el aviso de licencia.
+
+Las fórmulas de la capa laminar de `prototipo/cierres.py` (`lam_roce`, `lam_Hs` y `lam_disipa`) usan los coeficientes de XFOIL 6.9 (Mark Drela, programa con licencia GPL). El código es propio; si vas a hacer un uso delicado, compruébalo.
